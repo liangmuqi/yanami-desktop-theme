@@ -1,10 +1,10 @@
 function installYanamiNative(assets,openings,gsap,timelines,startupId) {
-  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision==='layout-v11') {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
+  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision==='layout-v12') {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
   window.__yanamiNative?.remove();
   if(!document.body||!document.head)return {waitingForDocument:true};
   const composerSelector=':is(.composer-surface-chrome,[class*="_ComposerLayoutRoot_"],[data-composer-surface-variant][data-composer-radius-variant])';
   const mainSelector='main:is(.main-surface,[data-app-shell-main-surface],[class*="_MainContentSurface_"])';
-  const messageSelector='[data-message-author-role],[data-local-conversation-user-anchor],[data-local-conversation-final-assistant]';
+  const messageSelector='[data-message-author-role],[data-local-conversation-user-anchor],[data-local-conversation-final-assistant],[data-dot-message]';
   const originalAttributes=new Map(),originalReserve=new Map(),originalVariables=new Map();
   function nativeVar(el,name,value){if(!originalVariables.has(el))originalVariables.set(el,new Map());const saved=originalVariables.get(el);if(!saved.has(name))saved.set(name,[el.style.getPropertyValue(name),el.style.getPropertyPriority(name)]);el.style.setProperty(name,value);}
   const mark=(el,name)=>{if(!el)return;if(!originalAttributes.has(el))originalAttributes.set(el,new Map());const saved=originalAttributes.get(el);if(!saved.has(name))saved.set(name,el.getAttribute(name));el.setAttribute(name,'');};
@@ -36,7 +36,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     #intro-copy{position:absolute;left:12vw;top:36vh;width:40vw}small{letter-spacing:3px;color:#737373;font-size:11px}h1{font-size:clamp(38px,6vw,100px);line-height:1.1;font-weight:500;letter-spacing:-3px;margin:24px 0;color:var(--accent,#333)}p{font-size:20px;letter-spacing:3px}#line{height:1px;background:var(--accent,#333);width:180px;transform-origin:left;margin-top:32px}
     #skip{position:absolute;bottom:24px;left:12vw;color:#777}
     @media(prefers-reduced-motion:reduce){#character{transition:none}#character img{animation:none!important}}
-  </style><div id="character" aria-hidden="true"><img alt=""></div><div id="tools"><button id="theme" title="切换白 / 墨主题"></button><button id="pose" title="切换人物">换图</button><button id="replay" title="重播开屏">开屏</button><button id="off" title="本次关闭人物与开屏">关闭</button></div><div id="intro"><img id="intro-art" alt=""><div id="intro-copy"><small id="edition"></small><h1>ChatGPT</h1><p id="tagline"></p><div id="line"></div></div><button id="skip">跳过 · Esc</button></div>`;
+  </style><div id="character" aria-hidden="true"><img alt=""></div><div id="tools"><button id="theme" title="�л��� / ī����"></button><button id="pose" title="�л�����">��ͼ</button><button id="replay" title="�ز�����">����</button><button id="off" title="���ιر������뿪��">�ر�</button></div><div id="intro"><img id="intro-art" alt=""><div id="intro-copy"><small id="edition"></small><h1>ChatGPT</h1><p id="tagline"></p><div id="line"></div></div><button id="skip">���� �� Esc</button></div>`;
   document.body.append(host);
   const style=document.createElement('style');style.id='yanami-native-layout';style.textContent=`
     [data-yanami-space]{box-sizing:border-box!important;padding-right:var(--yanami-reserve)!important;background:#fff!important}
@@ -46,16 +46,16 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     [data-yanami-home] [data-yanami-heading],[data-yanami-home] .heading-xl,[data-yanami-home] [data-testid="home-icon"]{visibility:hidden!important}
   `;document.head.append(style);
   const q=id=>shadow.getElementById(id),character=q('character'),image=character.querySelector('img');
-  const homeCopy=document.createElement('div');homeCopy.id='home-copy';homeCopy.style.cssText='position:fixed;display:none;pointer-events:none;';homeCopy.innerHTML='<div style="font-size:11px;color:#8591a2;margin-bottom:22px">留一点安静，给此刻的想法。</div><div id="home-headline" style="font-size:30px;line-height:1.45;font-weight:500;letter-spacing:.2px">翻开一页，继续你的故事。</div><div style="font-size:12px;color:#8a95a3;margin-top:15px">把思绪落成文字，把想法慢慢写清。</div>';shadow.append(homeCopy);
-  q('tools').innerHTML='<button id="appearance">外观</button><button id="replay">▷ 启动动画</button>';
-  const dialog=document.createElement('dialog');dialog.id='appearance-dialog';dialog.innerHTML=`<div class="heading"><div><span class="eyebrow">APPEARANCE</span><h2>八奈见，就在这里。</h2></div><button id="close-panel" aria-label="关闭外观设置">×</button></div><p class="description">纯白工作区。更清晰的人物，更少的装饰。</p><div class="themes"><button data-theme="white"><b>白<span>WHITE</span></b><small>杏菜蓝 · 彩色人物 · 晴天般轻快</small></button><button data-theme="ink"><b>墨<span>INK</span></b><small>石墨灰 · 黑白侧颜 · 安静的一页</small></button></div><div class="characters"></div><div class="row"><div>开屏标识<small>共用开屏与布局，适配应用标识</small></div><select id="product"><option value="auto">跟随应用</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select></div><div class="row"><div>主题开屏<small>每次从原桌面图标打开时自动播放一次</small></div><button id="preview">预览开屏</button></div><div class="row"><div>显示八奈见<small>人物位于聊天区右侧，贴合窗口边缘</small></div><input type="checkbox" id="show"></div><div class="row"><div>人物清晰度<small>正文保持纯白</small></div><input type="range" id="strength" min="70" max="100"></div><div class="row"><div>轻微呼吸动态<small>只作用于人物，无鼠标特效</small></div><input type="checkbox" id="breath"></div><p class="note">输入框与聊天功能由原客户端提供，外观装饰由本地加载器提供。窗口空间不足时收起人物。</p>`;shadow.append(dialog);
-  q('intro').replaceChildren();const scene=document.createElement('div');scene.id='intro-scene';const skip=document.createElement('button');skip.id='skip';skip.textContent='跳过 ↗';q('intro').append(scene,skip);const openingRoot=scene.attachShadow({mode:'open'});
+  const homeCopy=document.createElement('div');homeCopy.id='home-copy';homeCopy.style.cssText='position:fixed;display:none;pointer-events:none;';homeCopy.innerHTML='<div style="font-size:11px;color:#8591a2;margin-bottom:22px">��һ�㰲�������˿̵��뷨��</div><div id="home-headline" style="font-size:30px;line-height:1.45;font-weight:500;letter-spacing:.2px">����һҳ��������Ĺ��¡�</div><div style="font-size:12px;color:#8a95a3;margin-top:15px">��˼��������֣����뷨����д�塣</div>';shadow.append(homeCopy);
+  q('tools').innerHTML='<button id="appearance">���</button><button id="replay">? ��������</button>';
+  const dialog=document.createElement('dialog');dialog.id='appearance-dialog';dialog.innerHTML=`<div class="heading"><div><span class="eyebrow">APPEARANCE</span><h2>���μ����������</h2></div><button id="close-panel" aria-label="�ر��������">��</button></div><p class="description">���׹���������������������ٵ�װ�Ρ�</p><div class="themes"><button data-theme="white"><b>��<span>WHITE</span></b><small>�Ӳ��� �� ��ɫ���� �� ��������</small></button><button data-theme="ink"><b>ī<span>INK</span></b><small>ʯī�� �� �ڰײ��� �� ������һҳ</small></button></div><div class="characters"></div><div class="row"><div>������ʶ<small>���ÿ����벼�֣�����Ӧ�ñ�ʶ</small></div><select id="product"><option value="auto">����Ӧ��</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select></div><div class="row"><div>���⿪��<small>ÿ�δ�ԭ����ͼ���ʱ�Զ�����һ��</small></div><button id="preview">Ԥ������</button></div><div class="row"><div>��ʾ���μ�<small>����λ���������Ҳ࣬���ϴ��ڱ�Ե</small></div><input type="checkbox" id="show"></div><div class="row"><div>����������<small>���ı��ִ���</small></div><input type="range" id="strength" min="70" max="100"></div><div class="row"><div>��΢������̬<small>ֻ����������������Ч</small></div><input type="checkbox" id="breath"></div><p class="note">����������칦����ԭ�ͻ����ṩ�����װ���ɱ��ؼ������ṩ�����ڿռ䲻��ʱ�������</p>`;shadow.append(dialog);
+  q('intro').replaceChildren();const scene=document.createElement('div');scene.id='intro-scene';const skip=document.createElement('button');skip.id='skip';skip.textContent='���� �J';q('intro').append(scene,skip);const openingRoot=scene.attachShadow({mode:'open'});
   let removed=false,frame=0,home=false,visible=false,ready=false,animationToken=0,activeAnimations=[],introTimer,playing=false,playCount=0,desiredStartup=startupId,autoPending=false,timeline=null,raf=0,openingImage=null,openingPreparing=false,geometryRevision=0,artGeneration=0;
   const assetRequests=new Map();
   function ensureAsset(id){if(assets[id]?.src)return Promise.resolve(assets[id].src);if(assetRequests.has(id))return assetRequests.get(id).promise;if(typeof window.__yanamiRequestAsset!=='function')return Promise.reject(Error('asset unavailable'));let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});const timer=setTimeout(()=>{assetRequests.delete(id);reject(Error('asset timeout'));},15000);assetRequests.set(id,{promise,resolve,reject,timer});window.__yanamiRequestAsset(id);return promise;}
   function receiveAsset(id,src){if(!assets[id]||typeof src!=='string'||!src.startsWith('data:image/'))return;assets[id].src=src;const request=assetRequests.get(id);if(request){clearTimeout(request.timer);assetRequests.delete(id);request.resolve(src);}const thumb=shadow.querySelector('[data-art-choice="'+id+'"] img');if(thumb)thumb.src=src;}
-  const usageBubble=document.createElement('div');usageBubble.id='usage-bubble';usageBubble.hidden=true;usageBubble.setAttribute('role','dialog');usageBubble.setAttribute('aria-label','Codex 剩余用量');usageBubble.innerHTML='<svg id="usage-tail" viewBox="0 0 42 30" aria-hidden="true"><path d="M0 1 Q15 8 40 22 Q17 27 0 27"/></svg><div id="usage-speaker">八奈见 杏菜</div><div id="usage-line">等一下，我帮你看看。</div><div class="usage-heading">剩余用量<button id="usage-close" aria-label="关闭用量气泡">×</button></div><div class="usage-subtitle">Codex · 账户共享额度</div><div id="usage-content" role="status" aria-live="polite"></div><div class="usage-footer"><span id="usage-updated"></span><button id="usage-refresh">再看一眼</button></div>';shadow.append(usageBubble);
-  character.setAttribute('role','button');character.tabIndex=0;character.setAttribute('aria-label','点击八奈见，查看 Codex 剩余用量');character.setAttribute('aria-expanded','false');character.setAttribute('aria-controls','usage-bubble');character.title='点击查看剩余用量';
+  const usageBubble=document.createElement('div');usageBubble.id='usage-bubble';usageBubble.hidden=true;usageBubble.setAttribute('role','dialog');usageBubble.setAttribute('aria-label','Codex ʣ������');usageBubble.innerHTML='<svg id="usage-tail" viewBox="0 0 42 30" aria-hidden="true"><path d="M0 1 Q15 8 40 22 Q17 27 0 27"/></svg><div id="usage-speaker">���μ� �Ӳ�</div><div id="usage-line">��һ�£��Ұ��㿴����</div><div class="usage-heading">ʣ������<button id="usage-close" aria-label="�ر���������">��</button></div><div class="usage-subtitle">Codex �� �˻��������</div><div id="usage-content" role="status" aria-live="polite"></div><div class="usage-footer"><span id="usage-updated"></span><button id="usage-refresh">�ٿ�һ��</button></div>';shadow.append(usageBubble);
+  character.setAttribute('role','button');character.tabIndex=0;character.setAttribute('aria-label','������μ����鿴 Codex ʣ������');character.setAttribute('aria-expanded','false');character.setAttribute('aria-controls','usage-bubble');character.title='����鿴ʣ������';
   let usageRequest=null,usageTimer=null,usageSeq=0,usageEntrance=null,productTimer=null,productWaitStarted=performance.now();
   function closeUsage(focus=false){usageEntrance?.cancel();usageEntrance=null;usageBubble.hidden=true;usageRequest=null;clearTimeout(usageTimer);character.setAttribute('aria-expanded','false');if(!playing)host.style.zIndex='20';if(focus&&visible)character.focus({preventScroll:true});}
   function positionUsage(){
@@ -69,28 +69,28 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     usageBubble.style.left=left+'px';usageBubble.style.top=top+'px';usageBubble.style.setProperty('--tail-y',Math.max(30,Math.min(h-35,anchorY-top-8))+'px');
   }
   function requestUsage(force=false){
-    clearTimeout(usageTimer);usageRequest=Date.now().toString(36)+'-'+(++usageSeq);q('usage-line').textContent='等一下，我帮你看看。';q('usage-content').textContent='正在查看你的剩余额度…';q('usage-updated').textContent='';q('usage-refresh').disabled=true;positionUsage();
-    const id=usageRequest;usageTimer=setTimeout(()=>receiveUsage(id,{error:'查询超时，请稍后刷新。'}),18000);
-    if(typeof window.__yanamiRequestUsage!=='function'){receiveUsage(id,{error:'用量连接暂不可用，请稍后刷新。'});return;}
-    try{window.__yanamiRequestUsage(JSON.stringify({id,force}));}catch{receiveUsage(id,{error:'用量连接暂不可用，请稍后刷新。'});}
+    clearTimeout(usageTimer);usageRequest=Date.now().toString(36)+'-'+(++usageSeq);q('usage-line').textContent='��һ�£��Ұ��㿴����';q('usage-content').textContent='���ڲ鿴���ʣ���ȡ�';q('usage-updated').textContent='';q('usage-refresh').disabled=true;positionUsage();
+    const id=usageRequest;usageTimer=setTimeout(()=>receiveUsage(id,{error:'��ѯ��ʱ�����Ժ�ˢ�¡�'}),18000);
+    if(typeof window.__yanamiRequestUsage!=='function'){receiveUsage(id,{error:'���������ݲ����ã����Ժ�ˢ�¡�'});return;}
+    try{window.__yanamiRequestUsage(JSON.stringify({id,force}));}catch{receiveUsage(id,{error:'���������ݲ����ã����Ժ�ˢ�¡�'});}
   }
   function receiveUsage(id,data){
     if(removed||id!==usageRequest||usageBubble.hidden)return;clearTimeout(usageTimer);q('usage-refresh').disabled=false;const content=q('usage-content');content.replaceChildren();
-    if(data?.error){q('usage-line').textContent='咦，刚才没看清，再试一次？';content.textContent=data.error;positionUsage();return;}
+    if(data?.error){q('usage-line').textContent='�ף��ղ�û���壬����һ�Σ�';content.textContent=data.error;positionUsage();return;}
     const groups=Array.isArray(data?.groups)?data.groups:[];
     const short=groups.flatMap(g=>g.windows||[]).find(w=>w.id==='primary'),remaining=short?.remaining;
-    q('usage-line').textContent=!Number.isFinite(remaining)?'这次还没查到额度呢。':remaining===0?'先休息一会儿，等额度恢复吧。':remaining<=20?'额度不多啦，留一点给重要的想法。':'还有余量哦，继续你的故事吧。';
-    if(!groups.length)content.textContent='当前账户暂未提供额度数据。';
+    q('usage-line').textContent=!Number.isFinite(remaining)?'��λ�û�鵽����ء�':remaining===0?'����Ϣһ������ȶ�Ȼָ��ɡ�':remaining<=20?'��Ȳ���������һ�����Ҫ���뷨��':'��������Ŷ��������Ĺ��°ɡ�';
+    if(!groups.length)content.textContent='��ǰ�˻���δ�ṩ������ݡ�';
     for(const group of groups){
       if(groups.length>1){const name=document.createElement('div');name.textContent=group.name;content.append(name);}
       for(const item of group.windows||[]){
-        const row=document.createElement('div');row.className='usage-window';const label=document.createElement('div');label.className='usage-label';const caption=document.createElement('span');caption.textContent=item.minutes===10080?'每周额度':item.minutes?((item.minutes%60===0?item.minutes/60+' 小时':item.minutes+' 分钟')+'额度'):(item.id==='primary'?'短周期额度':'长周期额度');
-        const value=document.createElement('b'),remaining=Number.isFinite(item.remaining)?Math.max(0,Math.min(100,item.remaining)):null;value.textContent=remaining===null?'未知':Math.round(remaining*10)/10+'%';label.append(caption,value);row.append(label);
-        if(remaining!==null){const track=document.createElement('div');track.className='usage-track';track.setAttribute('role','progressbar');track.setAttribute('aria-label',caption.textContent+'剩余');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(remaining));const fill=document.createElement('div');fill.className='usage-fill';fill.style.width=remaining+'%';track.append(fill);row.append(track);}
-        const reset=document.createElement('div');reset.className='usage-reset';reset.textContent=Number.isFinite(item.resetsAt)?(item.resetsAt*1000<=Date.now()?'已到重置时间，可刷新查看':'重置于 '+new Date(item.resetsAt*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):'重置时间暂不可用';row.append(reset);content.append(row);
+        const row=document.createElement('div');row.className='usage-window';const label=document.createElement('div');label.className='usage-label';const caption=document.createElement('span');caption.textContent=item.minutes===10080?'ÿ�ܶ��':item.minutes?((item.minutes%60===0?item.minutes/60+' Сʱ':item.minutes+' ����')+'���'):(item.id==='primary'?'�����ڶ��':'�����ڶ��');
+        const value=document.createElement('b'),remaining=Number.isFinite(item.remaining)?Math.max(0,Math.min(100,item.remaining)):null;value.textContent=remaining===null?'δ֪':Math.round(remaining*10)/10+'%';label.append(caption,value);row.append(label);
+        if(remaining!==null){const track=document.createElement('div');track.className='usage-track';track.setAttribute('role','progressbar');track.setAttribute('aria-label',caption.textContent+'ʣ��');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(remaining));const fill=document.createElement('div');fill.className='usage-fill';fill.style.width=remaining+'%';track.append(fill);row.append(track);}
+        const reset=document.createElement('div');reset.className='usage-reset';reset.textContent=Number.isFinite(item.resetsAt)?(item.resetsAt*1000<=Date.now()?'�ѵ�����ʱ�䣬��ˢ�²鿴':'������ '+new Date(item.resetsAt*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):'����ʱ���ݲ�����';row.append(reset);content.append(row);
       }
     }
-    q('usage-updated').textContent=Number.isFinite(data?.updatedAt)?new Date(data.updatedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' 更新':'';positionUsage();
+    q('usage-updated').textContent=Number.isFinite(data?.updatedAt)?new Date(data.updatedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' ����':'';positionUsage();
   }
   function toggleUsage(){if(playing||!visible||!ready)return;if(!usageBubble.hidden){closeUsage();return;}usageBubble.hidden=false;character.setAttribute('aria-expanded','true');host.style.zIndex='80';requestUsage();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)usageEntrance=usageBubble.animate([{opacity:0,transform:'translate(8px,5px) scale(.94)'},{opacity:1,transform:'translate(0,0) scale(1.015)',offset:.78},{opacity:1,transform:'translate(0,0) scale(1)'}],{duration:240,easing:'cubic-bezier(.22,.72,.22,1)'});}
   const outsideUsage=e=>{if(!usageBubble.hidden&&!e.composedPath().includes(character)&&!e.composedPath().includes(usageBubble))closeUsage();};
@@ -129,7 +129,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     if(main!==observedMain){if(observedMain)resize.unobserve(observedMain);observedMain=main;if(main)resize.observe(main,{box:'border-box'});}
     const messages=!!main?.querySelector(messageSelector);
     const filePreview=[...document.querySelectorAll('.bg-background-artifact-preview')].some(e=>{const r=e.getBoundingClientRect();return r.width>160&&r.height>100&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden';});
-    const selectedConversation=!!document.querySelector('aside.app-shell-left-panel [role="button"][aria-current="page"]');
+    const selectedConversation=!!document.querySelector('aside.app-shell-left-panel :is(button,[role="button"])[aria-current="page"]');
     const homeCandidate=!!(composer&&main&&!messages&&!selectedConversation&&!filePreview);
     if(!homeCandidate){homeCandidateSince=0;clearTimeout(homeTimer);homeTimer=0;}
     else if(!homeCandidateSince)homeCandidateSince=performance.now();
@@ -157,7 +157,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
           nativeVar(main,'--yanami-left',left+'px');nativeVar(main,'--yanami-width',width+'px');nativeVar(main,'--yanami-top',top+'px');
           mark(composer.closest('[class*="thread-body-max-width"]')||composer.parentElement,'data-yanami-composer');
           mark(main.querySelector('h1,h2,[role="heading"],.heading-xl'),'data-yanami-heading');homeCopy.style.left=left+'px';homeCopy.style.top=(top-150)+'px';homeCopy.style.width=width+'px';
-          q('home-headline').textContent=prefs.theme==='white'?'一起写下，新的一页。':'翻开一页，继续你的故事。';q('home-headline').style.color=prefs.theme==='white'?'#285f9f':'#343434';
+          q('home-headline').textContent=prefs.theme==='white'?'һ��д�£��µ�һҳ��':'����һҳ��������Ĺ��¡�';q('home-headline').style.color=prefs.theme==='white'?'#285f9f':'#343434';
           q('home-headline').style.fontSize=narrow?'24px':'30px';
         }
         const r=composer.getBoundingClientRect();
@@ -187,7 +187,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
   function detectProduct(){
     const shown=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';};
     for(const aside of document.querySelectorAll('aside.app-shell-left-panel')){if(!shown(aside))continue;const buttons=[...aside.querySelectorAll('button')].filter(shown);
-      for(const b of buttons){const match=(b.getAttribute('aria-label')||'').match(/(?:当前模式|current mode)\s*[:：]\s*(Codex|ChatGPT)\b/i);if(match)return match[1].toLowerCase()==='codex'?'Codex':'ChatGPT';}
+      for(const b of buttons){const match=(b.getAttribute('aria-label')||'').match(/(?:��ǰģʽ|current mode)\s*[:��]\s*(Codex|ChatGPT)\b/i);if(match)return match[1].toLowerCase()==='codex'?'Codex':'ChatGPT';}
       for(const b of buttons){const label=b.textContent.trim();if(label==='Codex'||label==='ChatGPT')return label;}
     }
     return null;
@@ -205,8 +205,8 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     let artSrc;try{artSrc=await ensureAsset(prefs.art);}catch{return false;}if(token!==animationToken||removed)return false;
     const art=parsed.querySelector('.art img,.portrait img');art.src=artSrc;art.style.objectFit='contain';
     const footer=parsed.querySelector('.footer span:last-child');if(footer)footer.textContent=name.toUpperCase()+' / PERSONAL EDITION';
-    const identity=parsed.querySelector('.identity');if(identity){identity.replaceChildren();const b=document.createElement('b');b.textContent='八奈见 · 墨';identity.append(b,name.toUpperCase()+' / PERSONAL EDITION');}
-    parsed.querySelector('.status').textContent='准备好，继续这一页。';
+    const identity=parsed.querySelector('.identity');if(identity){identity.replaceChildren();const b=document.createElement('b');b.textContent='���μ� �� ī';identity.append(b,name.toUpperCase()+' / PERSONAL EDITION');}
+    parsed.querySelector('.status').textContent='׼���ã�������һҳ��';
     openingRoot.replaceChildren(...[...parsed.head.querySelectorAll('style')].map(e=>e.cloneNode(true)),...[...parsed.body.children].map(e=>e.cloneNode(true)));
     const stage=openingRoot.querySelector('#stage');stage.style.width='1600px';stage.style.height='1000px';openingImage=openingRoot.querySelector('.art img,.portrait img');
     await openingImage.decode().catch(()=>{});if(token!==animationToken||removed)return false;
@@ -255,11 +255,11 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId) {
     gsap.ticker.sleep();introTimer=setTimeout(async()=>{
       clearTimeout(readinessTimer);const waitStarted=performance.now();
       while(token===animationToken&&!removed&&!readyStable()&&performance.now()<readinessDeadline){
-        const statusLabel=openingRoot.querySelector('.status');if(statusLabel)statusLabel.textContent='正在准备聊天区…';
+        const statusLabel=openingRoot.querySelector('.status');if(statusLabel)statusLabel.textContent='����׼����������';
         await new Promise(resolve=>setTimeout(resolve,60));
       }
       handoffWaitMs=Math.round(performance.now()-waitStarted);handoffTimedOut=!workbenchReady();
-      if(token===animationToken){const statusLabel=openingRoot.querySelector('.status');if(statusLabel)statusLabel.textContent=handoffTimedOut?'即将进入，请稍候。':'准备好，继续这一页。';layout(true);handoff(token).catch(()=>{if(token===animationToken)clearIntro();});}
+      if(token===animationToken){const statusLabel=openingRoot.querySelector('.status');if(statusLabel)statusLabel.textContent=handoffTimedOut?'�������룬���Ժ�':'׼���ã�������һҳ��';layout(true);handoff(token).catch(()=>{if(token===animationToken)clearIntro();});}
     },hold*1000);
   }
   async function handoff(token){
@@ -323,7 +323,7 @@ function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?
       clearTimeout(panelResizeTimer);panelResizeTimer=setTimeout(()=>{panelResizeTimer=0;schedule();},100);
     }else schedule();
   });resize.observe(document.documentElement);
-  window.__yanamiNative={version:2,build:'approved-v3',revision:'layout-v11',status,remove,play,prepareOpening,startSession,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
+  window.__yanamiNative={version:2,build:'approved-v3',revision:'layout-v12',status,remove,play,prepareOpening,startSession,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
 
   return status();
 }
