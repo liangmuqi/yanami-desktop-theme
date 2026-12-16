@@ -33,7 +33,7 @@ Anna Yanami inspired startup animations and desktop themes for ChatGPT / Codex o
 
 ## 功能
 
-- 白 / 墨两种开屏。结束后显示右下角的彩色或低饱和 Q 版人物。
+- 白 / 墨两种开屏。聊天时两套主题都保留 Q 版人物原色，墨主题保留灰色菜单和黑白开屏选图。
 - 七张本地人物图，无损 WebP；不下载远程壁纸。
 - 保留原生输入、侧栏、项目和聊天功能；窄窗口自动收起人物。
 - 外观面板可切换主题、人物、标识、不透明度和待机动作。

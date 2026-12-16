@@ -47,6 +47,8 @@ async function check(browser,theme){
   const heroBox=await hero.boundingBox(),box=await page.locator('.composer-surface-chrome').boundingBox();
   assert(heroBox.width>96&&heroBox.x>=box.x+box.width,'Character overlaps composer');
   await page.locator('textarea').fill('');
+  const filters=await hero.evaluate(el=>[el,el.querySelector('#anna'),el.querySelector('#figure'),el.querySelector('#hd-pose')].map(e=>getComputedStyle(e).filter));
+  assert.deepEqual(filters,['none','none','none','none'],'Preserve the original hair, eye and ribbon colors in both themes');
   await shot('companion');
   await page.clock.fastForward(32500);
   await page.waitForFunction(()=>window.__yanamiNative.status().pose==='snack');

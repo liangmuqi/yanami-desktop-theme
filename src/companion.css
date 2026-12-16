@@ -4,7 +4,6 @@
 #character[data-chibi=true] img {display:none;animation:none}
 #character[data-chibi=true] #anna {display:block}
 #character[data-dragging] {cursor:grabbing}
-#character[data-ink=true] #figure {filter:saturate(.31) contrast(1.035)}
 #anna #balance {font-variant-numeric:tabular-nums}
 #character[data-pose=quota] #balance {visibility:visible}
 #character:is([data-pose=pat],[data-pose=wave]) #hd-pose {x:-473px}

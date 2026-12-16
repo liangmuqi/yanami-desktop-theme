@@ -1,5 +1,5 @@
 function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompanion,companionMarkup) {
-  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision==='companion-hd-v16') {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
+  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision==='companion-hd-v17') {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
   window.__yanamiNative?.remove();
   if(!document.body||!document.head)return {waitingForDocument:true};
   const composerSelector=':is(.composer-surface-chrome,[class*="_ComposerLayoutRoot_"],[data-composer-surface-variant][data-composer-radius-variant])';
@@ -388,7 +388,7 @@ function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?
       clearTimeout(panelResizeTimer);panelResizeTimer=setTimeout(()=>{panelResizeTimer=0;schedule();},100);
     }else schedule();
   });resize.observe(document.documentElement);
-  window.__yanamiNative={version:2,build:'approved-v3',revision:'companion-hd-v16',status,remove,play,prepareOpening,startSession,requestWake,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
+  window.__yanamiNative={version:2,build:'approved-v3',revision:'companion-hd-v17',status,remove,play,prepareOpening,startSession,requestWake,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
 
   return status();
 }
