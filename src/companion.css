@@ -1,65 +1,46 @@
-/* The SVG joints use the 320 × 424 viewBox. The chat surface never animates. */
-#anna {display:none;width:100%;height:100%;pointer-events:none}
-#character[data-chibi=true] {overflow:visible}
+/* Six hand-aligned frames share one transparent, full-resolution sheet. */
+#anna {display:none;width:100%;height:100%;overflow:hidden;pointer-events:none;image-rendering:auto}
+#character[data-chibi=true] {touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 #character[data-chibi=true] img {display:none;animation:none}
 #character[data-chibi=true] #anna {display:block}
-#character[data-ink=true] #anna {filter:saturate(.19) contrast(1.03)}
+#character[data-dragging] {cursor:grabbing}
+#character[data-ink=true] #figure {filter:saturate(.31) contrast(1.035)}
 #anna #balance {font-variant-numeric:tabular-nums}
-#anna #head {transform-origin:158px 226px}
-#anna #body {transform-origin:160px 303px}
-#anna #curl {transform-origin:145px 40px}
-#anna #locks {transform-origin:160px 102px}
-#anna #openEyes {transform-origin:156px 159px}
-#anna #snack {transform-origin:160px 266px}
-#anna #card {transform-origin:160px 300px}
-#character[aria-expanded=true] #card {opacity:1}
-#character[aria-expanded=true] #rest {opacity:0}
-#character[aria-expanded=true] #head {transform:translateY(-4px) rotate(-4deg)}
-#character[data-pose=snack] #rest {opacity:0}
-#character[data-pose=snack] #snack {opacity:1}
-#character[data-pose=snack] #smile {opacity:0}
-#character[data-pose=snack] #puff {opacity:1}
+#character[data-pose=quota] #balance {visibility:visible}
+#character:is([data-pose=pat],[data-pose=wave]) #hd-pose {x:-473px}
+#character:is([data-pose=bite],[data-pose=quota]) #hd-pose {x:-853px}
+#character:is([data-pose=chew],[data-pose=wave],[data-pose=quota]) #hd-pose {y:-619px}
+#pet-heart,#pet-wave,#pet-yum {opacity:0}
+#character[data-pose=pat] #pet-heart,
+#character[data-pose=wave] #pet-wave,
+#character[data-pose=chew] #pet-yum {opacity:1}
+
+#pet-menu {position:fixed;pointer-events:auto;padding:5px;background:#fff;color:#233a59;
+  border:1px solid #dae3f1;border-radius:15px;box-shadow:0 6px 26px #18355020;z-index:2}
+#pet-menu[hidden] {display:none}
+#pet-menu button {display:block;white-space:nowrap;color:inherit;font:500 13px/32px system-ui,sans-serif;
+  text-align:center;width:100%;padding:0;background:transparent;border:0;border-radius:9px;cursor:pointer}
+#pet-menu button:is(:hover,:focus-visible) {background:#e8f1ff;color:#164a92;outline:none}
+#pet-menu button:last-child {border-top:1px solid #eef1f6;color:#606e80;font-size:12px}
+#character[data-ink=true] ~ #pet-menu {filter:grayscale(.9)}
 @media(prefers-reduced-motion:no-preference) {
- #character[data-breath=true] #body {animation:inhale 3.6s ease-in-out infinite}
- #character[data-breath=true] #head {animation:nod 3.6s ease-in-out infinite}
- #character[data-breath=true] #curl {animation:flick 3.6s ease-in-out infinite}
- #character[data-breath=true] #locks {animation:sway 3.6s ease-in-out infinite}
- #character[data-breath=true] #openEyes {animation:blink 7.4s ease-in-out infinite}
- #character[data-breath=true] #shutEyes {animation:lids 7.4s linear infinite}
- #character[data-pose=snack] #head {animation:munch 3s ease-in-out both}
- #character[data-pose=snack] #snack {animation:bite 3s cubic-bezier(.32,0,.26,1) both}
- #character[data-pose=snack] #openEyes {animation:squint 3s ease both}
- #character[data-pose=snack] #shutEyes {animation:enjoy 3s ease both}
- #character[data-pose=snack] #puff {animation:chew .38s ease-in-out infinite;transform-origin:155px 196px}
- #character[aria-expanded=true] #head {animation:look .55s ease-out both}
- #character[aria-expanded=true] #card {animation:raise .44s cubic-bezier(.2,.64,.29,1) both}
- #character[data-idle=false] #anna * {animation-play-state:paused}
+  #character[data-idle=true][data-breath=true][data-pose=rest] #hd-pose {animation:pet-blink 8.2s steps(1,end) infinite}
+  #character[data-pose=pat] #pet-heart {animation:pet-heart 1.35s ease-out both}
+  #character[data-pose=wave] #pet-wave {animation:pet-wave .53s ease-in-out 4 both}
+  #character[data-pose=chew] #pet-yum {animation:pet-glint .62s ease-in-out 2 both}
+  #character[data-pose=pat] #figure {animation:pet-pat .55s ease both}
+  #character[data-pose=wave] #figure {animation:pet-hop .54s ease-out both}
+  #character[data-pose=quota] #figure {animation:pet-ready .35s ease-out both}
+  #character[data-pose=chew] #figure {animation:pet-pat .42s ease-in-out 3}
+  #character[data-idle=false] #anna * {animation-play-state:paused}
 }
-@keyframes inhale {50%{transform:translateY(-1.6px) scaleY(1.012)}}
-@keyframes nod {45%{transform:translateY(-2.5px) rotate(-1.35deg)}}
-@keyframes flick {28%{transform:rotate(6deg)}66%{transform:rotate(-4deg)}}
-@keyframes sway {50%{transform:rotate(1.7deg) translateY(1px)}}
-@keyframes blink {
- 0%,31%,34%,74%,77%,79%,82%,100%{transform:scaleY(1);opacity:1}
- 32.4%,32.9%,75.4%,75.9%,80.4%,80.9%{transform:scaleY(.03);opacity:0}
-}
-@keyframes lids {0%,32%,33.4%,75%,76.4%,80%,81.4%,100%{opacity:0}32.5%,33%,75.5%,76%,80.5%,81%{opacity:1}}
-@keyframes bite {
- 0%,100%{transform:translateY(28px) scale(.76);opacity:0}
- 12%,86%{transform:translateY(6px) rotate(3deg);opacity:1}
- 26%{transform:translateY(-15px) rotate(-3deg)}
- 36%{transform:translateY(-6px)}46%{transform:translateY(-16px) rotate(3deg)}
- 60%{transform:translateY(5px) rotate(-2deg)}
-}
-@keyframes munch {
- 0%,100%{transform:none}24%,45%{transform:translateY(5px) rotate(2deg)}
- 35%,55%{transform:translateY(-3px) rotate(-2deg)}74%{transform:rotate(-5deg)}
-}
-@keyframes chew {50%{transform:translateY(2px) scale(1.1,.94)}}
-@keyframes squint {0%,19%,78%,100%{opacity:1;transform:none}23%,72%{opacity:0;transform:scaleY(.08)}}
-@keyframes enjoy {0%,21%,76%,100%{opacity:0}23%,73%{opacity:1}}
-@keyframes look {0%{transform:none}50%{transform:translateY(-10px) rotate(-6deg)}100%{transform:translateY(-4px) rotate(-4deg)}}
-@keyframes raise {0%{transform:translateY(45px) rotate(6deg) scale(.88);opacity:0}68%{transform:translateY(-5px) rotate(-2deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes pet-blink {0%,32%,76%,81%,100%{x:-96px}30%,74%,79%{x:-473px}}
+@keyframes pet-heart {0%{opacity:0;transform:translate(257px,120px) scale(.35)}24%{opacity:1;transform:translate(276px,75px) scale(1.1)}65%{opacity:1}100%{opacity:0;transform:translate(287px,28px) scale(.8)}}
+@keyframes pet-wave {0%,100%{opacity:.3;transform:translate(4px,3px)}45%{opacity:1;transform:translate(-3px,-9px)}}
+@keyframes pet-glint {0%,100%{opacity:0;transform:translateY(10px)}45%{opacity:1;transform:translateY(-5px)}}
+@keyframes pet-pat {35%{transform:translateY(5px)}74%{transform:translateY(-2px)}}
+@keyframes pet-hop {0%,70%,100%{transform:none}32%{transform:translateY(-13px)}85%{transform:translateY(-3px)}}
+@keyframes pet-ready {0%{transform:translateY(7px)}65%{transform:translateY(-4px)}}
 
 /* Preserve a clear strip around the native composer. */
 #character[data-chibi=true] ~ #usage-bubble {padding:15px 17px;width:280px}

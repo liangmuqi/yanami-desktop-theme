@@ -10,7 +10,8 @@ for(const[id,asset]of Object.entries(manifest.assets)){
 const openings=JSON.parse(fs.readFileSync(path.join(__dirname,'openings.json'),'utf8'));
 const motion=fs.readFileSync(path.join(base,'vendor/gsap.min.js'),'utf8'),skin=fs.readFileSync(path.join(__dirname,'skin.js'),'utf8');
 const mount=fs.readFileSync(path.join(__dirname,'companion.js'),'utf8');
-const companion='<style>'+fs.readFileSync(path.join(__dirname,'companion.css'),'utf8')+'</style>'+fs.readFileSync(path.join(__dirname,'companion.svg'),'utf8');
+const sheet=fs.readFileSync(path.join(assetRoot,'companion-hd.png')).toString('base64');
+const companion='<style>'+fs.readFileSync(path.join(__dirname,'companion.css'),'utf8')+'</style>'+fs.readFileSync(path.join(__dirname,'companion.svg'),'utf8').replace('../assets/companion-hd.png','data:image/png;base64,'+sheet);
 const timelines=Object.entries(openings).map(([theme,value])=>JSON.stringify(theme)+':function(gsap,select){'+value.timeline+'\nreturn tl;}').join(',');
 function build(startupId,initialArt='profile'){
  const selected=assets[initialArt]?initialArt:'profile';
