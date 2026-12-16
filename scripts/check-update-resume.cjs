@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const source=fs.readFileSync(require.resolve('../src/worker.cjs'),'utf8');
-const begin=source.indexOf('async function resumeUpdatedClient(items){'),end=source.indexOf('// Ordinary connection failures',begin);
+const begin=source.indexOf('async function activateClient(){'),end=source.indexOf('// Ordinary connection failures',begin);
 assert(begin>0&&end>begin);
 let stored=null,restarts=0,activations=0,fail=false;
 const context={root:'state',__dirname:'src',path,config:{packageFullName:'new',appId:'official',port:49339,executable:'official.exe'},fs:{existsSync:()=>stored!==null,readFileSync:()=>JSON.stringify(stored),writeFileSync:(_,value)=>{stored=JSON.parse(value);}},ps:async()=>{restarts++;if(fail)throw Error('test restart failure');},execFile:async()=>{activations++;}};
