@@ -6,7 +6,7 @@ const execFile=promisify(cp.execFile),root=path.resolve(__dirname,'../state');
 fs.mkdirSync(root,{recursive:true});
 let config=JSON.parse(fs.readFileSync(path.join(root,'worker-config.json'),'utf8').replace(/^\uFEFF/,''));
 const buildPayload=require('./payload.cjs');
-const quotaBridge=fs.readFileSync(path.join(__dirname,'quota-bridge.js'),'utf8');
+const usage=require('./quota-bridge.js').createUsageReader();
 let stopping=false,lastReport='',activePid=null,failures=0;
 let clientValidated=false;
 let wakeCurrent=null;
@@ -52,23 +52,38 @@ async function connect(target){
  let seq=0;const pending=new Map();
  const rpc=(method,params={})=>new Promise((ok,no)=>{const id=++seq,t=setTimeout(()=>{pending.delete(id);no(Error('Renderer response timed out.'));},7000);pending.set(id,{ok,no,t});ws.send(JSON.stringify({id,method,params}));});
  const evaluate=async expression=>{const value=await rpc('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(value.exceptionDetails)throw Error('Theme evaluation failed.');return value.result?.value;};
- ws.addEventListener('message',event=>{let data;try{data=JSON.parse(event.data);}catch{return;}const p=pending.get(data.id);if(p){clearTimeout(p.t);pending.delete(data.id);data.error?p.no(Error(data.error.message)):p.ok(data.result);}if(data.method==='Runtime.bindingCalled'&&data.params?.name==='__yanamiRequestAsset'){const id=data.params.payload,asset=buildPayload.assets[id];if(asset)evaluate('window.__yanamiNative?.receiveAsset('+JSON.stringify(id)+','+JSON.stringify(asset.src)+')').catch(()=>{});}});
+ ws.addEventListener('message',event=>{
+  let data;try{data=JSON.parse(event.data);}catch{return;}
+  const p=pending.get(data.id);
+  if(p){clearTimeout(p.t);pending.delete(data.id);data.error?p.no(Error(data.error.message)):p.ok(data.result);}
+  if(data.method==='Runtime.executionContextsCleared')wake();
+  if(data.method!=='Runtime.bindingCalled')return;
+  const {name,payload}=data.params;
+  if(name==='__yanamiRequestAsset'){
+   const asset=buildPayload.assets[payload];
+   if(asset)evaluate('window.__yanamiNative?.receiveAsset('+JSON.stringify(payload)+','+JSON.stringify(asset.src)+')').catch(()=>{});
+  }else if(name==='__yanamiReadQuota'){
+   usage(config.executable,payload).then(reply=>{
+    if(reply&&connections.get(target.id)?.ws===ws)
+     return evaluate('window.__yanamiNative?.receiveUsage('+JSON.stringify(reply.id)+','+JSON.stringify(reply.data)+')');
+   }).catch(()=>{});
+  }
+ });
  ws.addEventListener('close',()=>{if(connections.get(target.id)?.ws===ws)connections.delete(target.id);for(const p of pending.values()){clearTimeout(p.t);p.no(Error('Window closed.'));}pending.clear();wake();});
- ws.addEventListener('message',event=>{try{const m=JSON.parse(event.data);if(m.method==='Runtime.executionContextsCleared')wake();}catch{}});
  ws.addEventListener('error',()=>{});
  try {
-  await rpc('Runtime.enable');await rpc('Runtime.addBinding',{name:'__yanamiRequestAsset'});
+  await rpc('Runtime.enable');
+  for(const name of ['__yanamiRequestAsset','__yanamiReadQuota'])await rpc('Runtime.addBinding',{name});
   const connection={ws,evaluate};connections.set(target.id,connection);return connection;
  } catch(error) { ws.close(); throw error; }
 }
 async function apply(target){
  const c=connections.get(target.id)||await connect(target);
- const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='launch-v13',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
+ const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='companion-v15',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
  if(!snapshot?.ready)return {state:'waiting-for-main-window'};
  if(snapshot.disabled)return {state:'disabled-by-user'};
  if(!snapshot.installed){
   const injectionStarted=performance.now();
-  await c.evaluate(`(()=>{if(!window.__yanamiQuotaBridgeInstalled){window.__yanamiQuotaBridgeInstalled=true;${quotaBridge}}return true;})()`);
   await c.evaluate(buildPayload(processSession,snapshot.art));
   fs.writeFileSync(path.join(root,'injection-performance.json'),JSON.stringify({at:new Date().toISOString(),art:snapshot.art,assetBytes:Math.round(buildPayload.assets[snapshot.art]?.src.length*3/4)||null,injectionMs:Math.round(performance.now()-injectionStarted)},null,2));
  }

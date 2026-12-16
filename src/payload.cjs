@@ -9,10 +9,12 @@ for(const[id,asset]of Object.entries(manifest.assets)){
 }
 const openings=JSON.parse(fs.readFileSync(path.join(__dirname,'openings.json'),'utf8'));
 const motion=fs.readFileSync(path.join(base,'vendor/gsap.min.js'),'utf8'),skin=fs.readFileSync(path.join(__dirname,'skin.js'),'utf8');
+const mount=fs.readFileSync(path.join(__dirname,'companion.js'),'utf8');
+const companion='<style>'+fs.readFileSync(path.join(__dirname,'companion.css'),'utf8')+'</style>'+fs.readFileSync(path.join(__dirname,'companion.svg'),'utf8');
 const timelines=Object.entries(openings).map(([theme,value])=>JSON.stringify(theme)+':function(gsap,select){'+value.timeline+'\nreturn tl;}').join(',');
 function build(startupId,initialArt='profile'){
  const selected=assets[initialArt]?initialArt:'profile';
  const initial=Object.fromEntries(Object.entries(assets).map(([id,asset])=>[id,{...asset,src:id===selected?asset.src:null}]));
- return `(()=>{const gsap=(function(){var exports={},module={exports};\n${motion}\nreturn exports.gsap;})();return (${skin})(${JSON.stringify(initial)},${JSON.stringify(openings)},gsap,{${timelines}},${JSON.stringify(startupId)});})()`;
+ return `(()=>{const gsap=(function(){var exports={},module={exports};\n${motion}\nreturn exports.gsap;})();return (${skin})(${JSON.stringify(initial)},${JSON.stringify(openings)},gsap,{${timelines}},${JSON.stringify(startupId)},${mount},${JSON.stringify(companion)});})()`;
 }
 build.assets=assets;module.exports=build;

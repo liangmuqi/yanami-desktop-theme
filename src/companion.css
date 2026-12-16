@@ -1,0 +1,70 @@
+/* The SVG joints use the 320 × 424 viewBox. The chat surface never animates. */
+#anna {display:none;width:100%;height:100%;pointer-events:none}
+#character[data-chibi=true] {overflow:visible}
+#character[data-chibi=true] img {display:none;animation:none}
+#character[data-chibi=true] #anna {display:block}
+#character[data-ink=true] #anna {filter:saturate(.19) contrast(1.03)}
+#anna #balance {font-variant-numeric:tabular-nums}
+#anna #head {transform-origin:158px 226px}
+#anna #body {transform-origin:160px 303px}
+#anna #curl {transform-origin:145px 40px}
+#anna #locks {transform-origin:160px 102px}
+#anna #openEyes {transform-origin:156px 159px}
+#anna #snack {transform-origin:160px 266px}
+#anna #card {transform-origin:160px 300px}
+#character[aria-expanded=true] #card {opacity:1}
+#character[aria-expanded=true] #rest {opacity:0}
+#character[aria-expanded=true] #head {transform:translateY(-4px) rotate(-4deg)}
+#character[data-pose=snack] #rest {opacity:0}
+#character[data-pose=snack] #snack {opacity:1}
+#character[data-pose=snack] #smile {opacity:0}
+#character[data-pose=snack] #puff {opacity:1}
+@media(prefers-reduced-motion:no-preference) {
+ #character[data-breath=true] #body {animation:inhale 3.6s ease-in-out infinite}
+ #character[data-breath=true] #head {animation:nod 3.6s ease-in-out infinite}
+ #character[data-breath=true] #curl {animation:flick 3.6s ease-in-out infinite}
+ #character[data-breath=true] #locks {animation:sway 3.6s ease-in-out infinite}
+ #character[data-breath=true] #openEyes {animation:blink 7.4s ease-in-out infinite}
+ #character[data-breath=true] #shutEyes {animation:lids 7.4s linear infinite}
+ #character[data-pose=snack] #head {animation:munch 3s ease-in-out both}
+ #character[data-pose=snack] #snack {animation:bite 3s cubic-bezier(.32,0,.26,1) both}
+ #character[data-pose=snack] #openEyes {animation:squint 3s ease both}
+ #character[data-pose=snack] #shutEyes {animation:enjoy 3s ease both}
+ #character[data-pose=snack] #puff {animation:chew .38s ease-in-out infinite;transform-origin:155px 196px}
+ #character[aria-expanded=true] #head {animation:look .55s ease-out both}
+ #character[aria-expanded=true] #card {animation:raise .44s cubic-bezier(.2,.64,.29,1) both}
+ #character[data-idle=false] #anna * {animation-play-state:paused}
+}
+@keyframes inhale {50%{transform:translateY(-1.6px) scaleY(1.012)}}
+@keyframes nod {45%{transform:translateY(-2.5px) rotate(-1.35deg)}}
+@keyframes flick {28%{transform:rotate(6deg)}66%{transform:rotate(-4deg)}}
+@keyframes sway {50%{transform:rotate(1.7deg) translateY(1px)}}
+@keyframes blink {
+ 0%,31%,34%,74%,77%,79%,82%,100%{transform:scaleY(1);opacity:1}
+ 32.4%,32.9%,75.4%,75.9%,80.4%,80.9%{transform:scaleY(.03);opacity:0}
+}
+@keyframes lids {0%,32%,33.4%,75%,76.4%,80%,81.4%,100%{opacity:0}32.5%,33%,75.5%,76%,80.5%,81%{opacity:1}}
+@keyframes bite {
+ 0%,100%{transform:translateY(28px) scale(.76);opacity:0}
+ 12%,86%{transform:translateY(6px) rotate(3deg);opacity:1}
+ 26%{transform:translateY(-15px) rotate(-3deg)}
+ 36%{transform:translateY(-6px)}46%{transform:translateY(-16px) rotate(3deg)}
+ 60%{transform:translateY(5px) rotate(-2deg)}
+}
+@keyframes munch {
+ 0%,100%{transform:none}24%,45%{transform:translateY(5px) rotate(2deg)}
+ 35%,55%{transform:translateY(-3px) rotate(-2deg)}74%{transform:rotate(-5deg)}
+}
+@keyframes chew {50%{transform:translateY(2px) scale(1.1,.94)}}
+@keyframes squint {0%,19%,78%,100%{opacity:1;transform:none}23%,72%{opacity:0;transform:scaleY(.08)}}
+@keyframes enjoy {0%,21%,76%,100%{opacity:0}23%,73%{opacity:1}}
+@keyframes look {0%{transform:none}50%{transform:translateY(-10px) rotate(-6deg)}100%{transform:translateY(-4px) rotate(-4deg)}}
+@keyframes raise {0%{transform:translateY(45px) rotate(6deg) scale(.88);opacity:0}68%{transform:translateY(-5px) rotate(-2deg);opacity:1}100%{transform:none;opacity:1}}
+
+/* Preserve a clear strip around the native composer. */
+#character[data-chibi=true] ~ #usage-bubble {padding:15px 17px;width:280px}
+#character[data-chibi=true] ~ #usage-bubble #usage-line {margin-bottom:4px}
+#character[data-chibi=true] ~ #usage-bubble .usage-subtitle {margin-bottom:5px!important}
+#character[data-chibi=true] ~ #usage-bubble .usage-window {margin:6px 0}
+#character[data-chibi=true] ~ #usage-bubble .usage-footer {margin-top:9px;padding-top:6px}
+#character[data-chibi=true] ~ #usage-bubble #usage-content {max-height:clamp(68px,calc(100vh - 400px),260px)}

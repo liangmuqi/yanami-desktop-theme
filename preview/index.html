@@ -8,7 +8,7 @@ const params=new URLSearchParams(location.search),theme=params.get('theme')==='w
 localStorage.setItem('yanami-native-theme-v1',JSON.stringify({theme,art:theme==='white'?'cutout':'profile',whiteArt:'cutout',inkArt:'profile',show:true,strength:100,breath:true,product:'auto'}));
 if(params.has('nointro'))localStorage.setItem('yanami-native-last-startup','preview-session');else localStorage.removeItem('yanami-native-last-startup');
 window.__yanamiRequestAsset=id=>fetch('/asset/'+encodeURIComponent(id)).then(r=>r.json()).then(a=>window.__yanamiNative?.receiveAsset(id,a.src));
-window.__yanamiRequestUsage=raw=>{const r=JSON.parse(raw);window.__yanamiNative?.receiveUsage(r.id,{updatedAt:Date.now(),groups:[{name:'演示数据',windows:[{id:'primary',remaining:72,minutes:300,resetsAt:Math.floor(Date.now()/1000)+3600}]}]});};
+window.__yanamiReadQuota=raw=>{const r=JSON.parse(raw);window.__yanamiNative?.receiveUsage(r.id,{updatedAt:Date.now(),groups:[{name:'演示数据',windows:[{id:'primary',remaining:72,minutes:300,resetsAt:Math.floor(Date.now()/1000)+3600}]}]});};
 document.getElementById('white').onclick=()=>window.__yanamiNative?.setTheme('white');document.getElementById('ink').onclick=()=>window.__yanamiNative?.setTheme('ink');document.getElementById('product').onclick=()=>{const b=document.getElementById('brand');b.textContent=b.textContent==='Codex'?'ChatGPT':'Codex';b.setAttribute('aria-label','当前模式: '+b.textContent);};
 const script=document.createElement('script');script.src='/payload.js?theme='+theme;document.body.append(script);
 </script></html>

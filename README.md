@@ -2,12 +2,18 @@
 
 Anna Yanami inspired startup animations and desktop themes for ChatGPT / Codex on Windows.
 
-以八奈见杏菜为主题的两套开屏与界面美化。白底、右侧人物、原生聊天区，支持人物切换和点击人物查看 Codex 用量。
+七张原画用于白 / 墨开屏。聊天时，Q 版杏菜在右下角眨眼、吃面包。点她就能看到本机 Codex 共享额度。
 
-> **实验性版本 · v0.1.0-alpha.4**。启动图标向现有后台程序发送请求，后台激活官方客户端并接入主题。官方包更新后，若新版以未带主题参数的方式启动，将自动完成一次重开；普通断线保持被动。已在原机完成更新切换模拟与再次唤回检查。其他版本兼容范围见 [已知问题](docs/KNOWN_ISSUES.md)。
+> **实验性版本 · v0.2.0-alpha.1**。启动图标向现有后台程序发送请求，后台激活官方客户端并接入主题。官方包更新后，若新版以未带主题参数的方式启动，将自动完成一次重开；普通断线保持被动。已在原机完成更新切换模拟与再次唤回检查。其他版本兼容范围见 [已知问题](docs/KNOWN_ISSUES.md)。
 
 
-## 效果
+## 聊天区人物
+
+<img src="src/companion.svg" alt="Q 版杏菜" width="158">
+
+默认使用 Q 版。外观菜单可以切回下方的原插画。窄屏、文件预览和隐藏窗口会暂停小人的动作。
+
+## 原插画模式
 
 | 白 · WHITE | 墨 · INK |
 |---|---|
@@ -17,11 +23,11 @@ Anna Yanami inspired startup animations and desktop themes for ChatGPT / Codex o
 
 ## 功能
 
-- 白 / 墨两种开屏，人物与聊天区右侧衔接。
+- 白 / 墨两种开屏。结束后显示右下角的彩色或低饱和 Q 版人物。
 - 七张本地人物图，无损 WebP；不下载远程壁纸。
 - 保留原生输入、侧栏、项目和聊天功能；窄窗口自动收起人物。
-- 外观面板可切换主题、人物、标识、清晰度和轻微呼吸动态。
-- 点击人物显示带尾巴的用量气泡；真实安装中只读 Codex 账户额度。
+- 外观面板可切换主题、人物、标识、清晰度和待机动作。
+- 点击人物或用 Enter、空格举牌，气泡显示 Codex 共享额度和重置时间。动作与中文台词在本地完成，不创建模型请求。
 - ChatGPT / Codex 标识跟随当前可识别的产品模式，也可手动指定。
 - 将现有固定图标指向统一入口，由独立后台处理启动请求。
 - 主题入口冷启动、从后台唤回各播放一次，前台重复点击和普通断线不重播。已从商店入口打开无主题实例时，主动点主题图标会重开该官方实例。
@@ -57,13 +63,12 @@ http://127.0.0.1:5177/
 ## 开发
 
 ```text
-node scripts/check.cjs
-node scripts/check-client-binding.cjs
+npm test
 node scripts/preview.cjs
 node scripts/package.cjs
 ```
 
-不需要 npm 依赖安装。GSAP 3.12.2 的原始压缩文件随仓库保留其版权头和独立许可说明。
+安装、普通检查和演示无需额外 npm 包。浏览器回归测试 `npm run test:preview` 另需 Playwright 和 Chromium，可用 `YANAMI_BROWSER` 指定 Chromium 可执行文件。GSAP 3.12.2 的原始压缩文件随仓库保留其版权头和独立许可说明。
 
 | 目录 | 内容 |
 |---|---|
