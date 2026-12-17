@@ -8,7 +8,7 @@ if(-not $package -or $package.SignatureKind -ne 'Store' -or $package.Status -ne 
 $exe=Join-Path $package.InstallLocation 'app\ChatGPT.exe'
 if((Get-AuthenticodeSignature -LiteralPath $exe).Status -ne 'Valid'){throw 'Official application signature verification failed.'}
 $nodeCommand=Get-Command node.exe -ErrorAction SilentlyContinue
-$nodeCandidates=@($(if($nodeCommand){$nodeCommand.Source}),$(Join-Path $package.InstallLocation 'app\resources\cua_node\bin\node.exe'))
+$nodeCandidates=@($(Join-Path $package.InstallLocation 'app\resources\cua_node\bin\node.exe'),$(if($nodeCommand){$nodeCommand.Source}))
 $node=$null
 foreach($candidate in $nodeCandidates){if($candidate -and (Test-Path -LiteralPath $candidate)){try{$major=[int](& $candidate -p 'process.versions.node.split(/[.]/)[0]');if($major -ge 22){$node=$candidate;break}}catch{}}}
 if(-not $node){throw 'Node.js 22 or newer is required. Install it from https://nodejs.org/ and try again.'}
@@ -55,7 +55,7 @@ $definition.RegistrationInfo.Description='Yanami appearance adapter. Resumes onc
 $definition.Principal.UserId=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;$definition.Principal.LogonType=3;$definition.Principal.RunLevel=0
 $definition.Settings.Hidden=$true;$definition.Settings.DisallowStartIfOnBatteries=$false;$definition.Settings.StopIfGoingOnBatteries=$false;$definition.Settings.ExecutionTimeLimit='PT0S';$definition.Settings.MultipleInstances=2;$definition.Settings.RestartCount=2;$definition.Settings.RestartInterval='PT1M'
 $trigger=$definition.Triggers.Create(9);$trigger.UserId=$definition.Principal.UserId;$trigger.Enabled=$true
-$action=$definition.Actions.Create(0);$action.Path=Join-Path $env:SystemRoot 'System32\wscript.exe';$action.Arguments='//B //Nologo "'+(Join-Path $target 'scripts\run-hidden.vbs')+'" "'+$node+'" "'+(Join-Path $target 'src\worker.cjs')+'"';$action.WorkingDirectory=$target
+$action=$definition.Actions.Create(0);$action.Path=Join-Path $env:SystemRoot 'System32\wscript.exe';$action.Arguments='//B //Nologo "'+(Join-Path $target 'scripts\run-hidden.vbs')+'" "'+(Join-Path $target 'src\worker.cjs')+'"';$action.WorkingDirectory=$target
 $task=$service.GetFolder('\').RegisterTaskDefinition($taskName,$definition,6,$null,$null,3,$null);$null=$task.Run($null)
 Write-Output 'Installed. Replace your existing pinned/dock entry with ChatGPT.lnk in the installation directory.'
 Write-Output ('Installation directory: '+$target)

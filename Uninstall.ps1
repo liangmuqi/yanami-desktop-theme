@@ -4,7 +4,10 @@ $state=Join-Path $target 'state';$configPath=Join-Path $state 'worker-config.jso
 if(-not(Test-Path -LiteralPath $configPath)){Write-Output 'No managed installation was found.';return}
 $config=Get-Content -LiteralPath $configPath -Raw|ConvertFrom-Json
 Set-Content -LiteralPath (Join-Path $state 'stop') -Value '1' -Encoding ascii
-try{& $config.node (Join-Path $target 'src\remove.cjs')}catch{}
+try{
+ $runtime=if(Test-Path -LiteralPath $config.node){$config.node}else{& (Join-Path $target 'scripts\resolve-client.ps1') -RuntimePath}
+ & $runtime (Join-Path $target 'src\remove.cjs')
+}catch{}
 $task=Get-ScheduledTask -TaskName 'YanamiTheme-Recovery' -ErrorAction SilentlyContinue
 if($task){if(-not(@($task.Actions|Where-Object {$_.Arguments -like ('*'+$target+'*')}).Count)){throw 'The task belongs to another theme installation; it was left unchanged.'};Stop-ScheduledTask -TaskName $task.TaskName;Unregister-ScheduledTask -TaskName $task.TaskName -Confirm:$false}
 $worker=Join-Path $target 'src\worker.cjs'

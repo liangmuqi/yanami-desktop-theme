@@ -11,26 +11,35 @@ let stopping=false,lastReport='',activePid=null,failures=0;
 let clientValidated=false;
 let wakeCurrent=null;
 function wake(){if(wakeCurrent)wakeCurrent();}
-function idle(ms){if(requestPending)return Promise.resolve();return new Promise(resolve=>{const finish=()=>{clearTimeout(timer);wakeCurrent=null;resolve();};const timer=setTimeout(finish,ms);wakeCurrent=finish;});}
+function idle(ms){if(requestPending&&clientValidated)return Promise.resolve();return new Promise(resolve=>{const finish=()=>{clearTimeout(timer);wakeCurrent=null;resolve();};const timer=setTimeout(finish,ms);wakeCurrent=finish;});}
 const connections=new Map();
 const requestFile=path.join(root,'launch-request.json');
-let lastLaunchId;try{lastLaunchId=JSON.parse(fs.readFileSync(requestFile,'utf8')).id;}catch{}
-let requestPending=false,pendingWake=null,processSession=null;
+const handledFile=path.join(root,'launch-handled.json');
+// The icon can be clicked before the worker is running. Read the last receipt,
+// not the request, and check the inbox once on startup as well as on changes.
+let lastLaunchId;try{lastLaunchId=JSON.parse(fs.readFileSync(handledFile,'utf8')).id;}catch{}
+let requestPending=true,pendingWake=null,processSession=null;
 const launchWatcher=fs.watch(root,(_,name)=>{if(name==='launch-request.json'){requestPending=true;wake();}});
 async function handleLaunchRequest(){
  if(!requestPending)return;requestPending=false;
  let request;try{request=JSON.parse(fs.readFileSync(requestFile,'utf8'));}catch{return;}
- if(!request.id||request.id===lastLaunchId)return;lastLaunchId=request.id;
+ const age=Date.now()-Date.parse(request.at);
+ if(!request.id||request.id===lastLaunchId||!(age>=0&&age<90000))return;
+ lastLaunchId=request.id;
  // Only a fresh, explicit icon request may recover an ordinary running instance.
  const {roots:items,windows}=await inspect();
  if(items.length>1||items[0]?.custom)throw Error('Expected a single official client.');
  const item=items[0];
  const foreground=windows.some(w=>w.pid===item?.pid&&w.foreground&&w.visible&&!w.minimized);
  const mode=!item?'cold':!item.debug?'relaunch':foreground?'foreground':'wake';
- if(mode==='relaunch')await closeClient(item);
- await activateClient();
+ const receipt=state=>fs.writeFileSync(handledFile,JSON.stringify({id:request.id,mode,state,at:new Date().toISOString(),workerPid:process.pid}));
+ receipt('started');
+ if(mode!=='relaunch'||!await resumeUpdatedClient(items)){
+  if(mode==='relaunch')await closeClient(item);
+  await activateClient();
+ }
  pendingWake=mode==='wake'?{pid:item.pid,until:Date.now()+12000}:null;
- fs.writeFileSync(path.join(root,'launch-handled.json'),JSON.stringify({id:request.id,mode,at:new Date().toISOString(),workerPid:process.pid}));
+ receipt('activated');
 }
 
 const binding=require('./client-binding.cjs').createBinding({config,configPath:path.join(root,'worker-config.json'),resolverScript:path.join(__dirname,'../scripts/resolve-client.ps1')});
