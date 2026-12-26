@@ -1,5 +1,5 @@
-function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompanion,companionMarkup,drawOpening) {
-  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision==='opening-v30a3') {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
+function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompanion,companionMarkup,drawOpening,revision) {
+  if (window.__yanamiNative?.build==='approved-v3'&&window.__yanamiNative?.revision===revision) {window.__yanamiNative.startSession(startupId);return window.__yanamiNative.status();}
   window.__yanamiNative?.remove();
   if(!document.body||!document.head)return {waitingForDocument:true};
   const composerSelector=':is(.composer-surface-chrome,[class*="_ComposerLayoutRoot_"],[data-composer-surface-variant][data-composer-radius-variant])';
@@ -57,7 +57,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
   const dialog=document.createElement('dialog');dialog.id='appearance-dialog';dialog.innerHTML=`<div class="heading"><div><span class="eyebrow">APPEARANCE</span><h2>八奈见，就在这里。</h2></div><button id="close-panel" aria-label="关闭外观设置">×</button></div><p class="description">选择开屏插画和聊天时陪在右侧的杏菜。</p><div class="themes"><button data-theme="white"><b>白<span>WHITE</span></b><small>杏菜蓝 · 彩色人物 · 晴天般轻快</small></button><button data-theme="ink"><b>墨<span>INK</span></b><small>石墨灰 · 黑白侧颜 · 安静的一页</small></button></div><div class="characters"></div><div class="row"><div>聊天区人物<small>点人物看额度，右键互动，上下拖动可记住位置</small></div><select id="companion"><option value="chibi">高清 Q 版杏菜</option><option value="art">原插画</option></select></div><div class="row"><div>开屏标识<small>共用开屏与布局，适配应用标识</small></div><select id="product"><option value="auto">跟随应用</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select></div><div class="row"><div>冷启动效果<small>从后台唤回时沿用原版开屏</small></div><select id="opening"><option value="manga">漫画线描</option><option value="classic">原版</option></select></div><div class="row"><div>主题开屏<small>启动或通过主题图标从后台唤回时播放一次</small></div><button id="preview">预览开屏</button></div><div class="row"><div>显示八奈见<small>空间不足或预览文件时自动收起</small></div><input type="checkbox" id="show"></div><div class="row"><div>人物不透明度<small>正文保持纯白</small></div><input type="range" id="strength" min="70" max="100"></div><div class="row"><div>人物动态<small>Q 版会眨眼和吃点心，原插画保留呼吸效果</small></div><input type="checkbox" id="breath"></div><p class="note">输入框与聊天功能由原客户端提供，外观装饰由本地加载器提供。窗口空间不足时收起人物。</p>`;shadow.append(dialog);
   q('intro').replaceChildren();const scene=document.createElement('div');scene.id='intro-scene';const skip=document.createElement('button');skip.id='skip';skip.textContent='跳过 ↗';q('intro').append(scene,skip);const openingRoot=scene.attachShadow({mode:'open'});
   let removed=false,frame=0,home=false,visible=false,ready=false,animationToken=0,activeAnimations=[],introTimer,playing=false,playCount=0,desiredStartup=startupId,timeline=null,raf=0,openingImage=null,openingPreparing=false,geometryRevision=0,artGeneration=0;
-  let greetingWait=null,openingStyle='classic',pendingOpening=null,retryTimer=null,lastWake=null,joinedWake=null,openingReason=null,paintedCount=0;
+  let lastOpening=null,greetingWait=null,openingStyle='classic',pendingOpening=null,retryTimer=null,lastWake=null,joinedWake=null,openingReason=null,paintedCount=0;
   const assetRequests=new Map();
   function ensureAsset(id){if(assets[id]?.src)return Promise.resolve(assets[id].src);if(assetRequests.has(id))return assetRequests.get(id).promise;if(typeof window.__yanamiRequestAsset!=='function')return Promise.reject(Error('asset unavailable'));let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});const timer=setTimeout(()=>{assetRequests.delete(id);reject(Error('asset timeout'));},15000);assetRequests.set(id,{promise,resolve,reject,timer});window.__yanamiRequestAsset(id);return promise;}
   function receiveAsset(id,src,strokes){if(!assets[id]||typeof src!=='string'||!src.startsWith('data:image/'))return;assets[id].src=src;assets[id].strokes=strokes;const request=assetRequests.get(id);if(request){clearTimeout(request.timer);assetRequests.delete(id);request.resolve(src);}const thumb=shadow.querySelector('[data-art-choice="'+id+'"] img');if(thumb)thumb.src=src;}
@@ -129,7 +129,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     const composers=[...document.querySelectorAll(composerSelector)];
     return composers.some(c=>{const r=c.getBoundingClientRect();if(r.width<160||r.height<35||c.closest('[inert],[aria-hidden="true"]'))return false;return [...c.querySelectorAll('textarea,input,[contenteditable="true"]')].some(e=>{const b=e.getBoundingClientRect();return b.width>40&&b.height>8&&!e.disabled&&!e.readOnly&&!e.closest('[inert],[aria-disabled="true"],[aria-readonly="true"]')&&getComputedStyle(e).visibility!=='hidden';});});
   }
-  const status=()=>({version:2,build:'approved-v3',motionEngine:'stable-v10',layoutRuns,installed:!removed,theme:prefs.theme,art:prefs.art,product:productName(),productMode:prefs.product,home,characterVisible:visible&&ready&&!playing,companion:prefs.chibi?'chibi':'art',pose:['bite','chew'].includes(character.dataset.pose)?'snack':character.dataset.pose,playing,playCount,paintedCount,openingReason,openingStyle,greeting:companion.greeting,openingState:pendingOpening?.state||historyRows().at(-1)?.state,openingAttempts:pendingOpening?.attempt||historyRows().at(-1)?.attempt,autoplaySession:desiredStartup,approvedTimelines:true,openingPrepared:!!openingKey,awaitingComposer:!document.querySelector(composerSelector),workbenchReady:workbenchReady(),documentState:document.readyState,handoffWaitMs,handoffDecodeWaitMs,handoffTimedOut,readinessDuringOpening:true});
+  const status=()=>({version:2,build:'approved-v3',motionEngine:'stable-v10',themeVersion:revision,configuredOpening:prefs.opening,layoutRuns,installed:!removed,theme:prefs.theme,art:prefs.art,product:productName(),productMode:prefs.product,home,characterVisible:visible&&ready&&!playing,companion:prefs.chibi?'chibi':'art',pose:['bite','chew'].includes(character.dataset.pose)?'snack':character.dataset.pose,playing,playCount,paintedCount,openingReason,openingStyle,greeting:companion.greeting,greetingResult:companion.greetingResult,openingState:(pendingOpening||lastOpening)?.state,openingAttempts:(pendingOpening||lastOpening)?.attempt,autoplaySession:desiredStartup,approvedTimelines:true,openingPrepared:!!openingKey,awaitingComposer:!document.querySelector(composerSelector),workbenchReady:workbenchReady(),documentState:document.readyState,handoffWaitMs,handoffDecodeWaitMs,handoffTimedOut,readinessDuringOpening:true});
   function syncControls(){
     character.dataset.chibi=!!prefs.chibi;character.dataset.ink=prefs.theme==='ink';
     q('opening').value=prefs.opening;
@@ -418,7 +418,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     const t=pendingOpening;
     if(!t)return;
     pendingOpening=null;clearTimeout(retryTimer);retryTimer=null;
-    record(t,state,cause);
+    record(t,state,cause);lastOpening=t;
     if(t.reason==='cold'){
       localStorage.setItem(startupStamp,t.id);
       if(joinedWake){lastWake=joinedWake;joinedWake=null;}
@@ -444,14 +444,17 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     if(removed||!canShowOpening())return false;
     if(!id&&playing)return false;
     id=id||'manual-wake:'+Date.now();
-    if(lastWake===id||terminal(ticket(id,'wake')))return true;
+    if(lastWake===id)return true;
+    if(pendingOpening?.id===id)return false;
+    const wake=ticket(id,'wake');
+    if(terminal(wake))return true;
     if(pendingOpening||playing){
       // A wake arriving during a cold launch shares that opening.
       if(pendingOpening?.reason==='cold')joinedWake=id;
       if(playing&&!pendingOpening){lastWake=id;return true;}
       return false;
     }
-    pendingOpening=ticket(id,'wake');
+    pendingOpening=wake;
     maybeAutoplay();
     return false;
   }
@@ -462,7 +465,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
       pendingOpening=ticket(desiredStartup,'cold');
     }
     const t=pendingOpening;
-    if(terminal(t)){pendingOpening=null;return;}
+    if(terminal(t)){lastOpening=t;pendingOpening=null;return;}
     if(t.at&&(Date.now()-t.at>=12000||t.attempt>=2)){finishOpening('expired','deadline');return;}
     if(prefs.product==='auto'&&!detectProduct()&&performance.now()-productWaitStarted<1500){
       clearTimeout(productTimer);productTimer=setTimeout(maybeAutoplay,100);return;
@@ -507,7 +510,7 @@ function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?
       clearTimeout(panelResizeTimer);panelResizeTimer=setTimeout(()=>{panelResizeTimer=0;schedule();},100);
     }else schedule();
   });resize.observe(document.documentElement);
-  window.__yanamiNative={version:2,build:'approved-v3',revision:'opening-v30a3',status,remove,play,prepareOpening,startSession,requestWake,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
+  window.__yanamiNative={version:2,build:'approved-v3',revision,status,remove,play,prepareOpening,startSession,requestWake,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
 
   return status();
 }

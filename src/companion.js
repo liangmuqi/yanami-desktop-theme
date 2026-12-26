@@ -48,9 +48,10 @@ function mountCompanion(character,markup,controls){
   function finish(){lastInput=performance.now();rest();}
   // Keep one actor at its saved dock. During the greeting it is translated
   // from the bottom edge without moving the native chat or its input area.
-  let welcome=null;
-  function cancelWelcome(){
+  let welcome=null,greetingResult=null;
+  function cancelWelcome(outcome='interrupted'){
     if(!welcome)return;
+    greetingResult=outcome;
     clearTimeout(welcome.timer);
     for(const animation of welcome.motion)animation.cancel();
     welcome=null;
@@ -60,6 +61,7 @@ function mountCompanion(character,markup,controls){
   function greet(ready,deadline){
     if(!canIdle()||!character.offsetHeight||welcome)return;
     clearTimeout(timer);
+    greetingResult='started';
     const scene=welcome={motion:[],timer:null};
     const start=performance.now(),height=character.offsetHeight,bottom=innerHeight-character.offsetTop;
     const phase=value=>{if(character.dataset.welcome!==value)character.dataset.welcome=value;};
@@ -78,7 +80,8 @@ function mountCompanion(character,markup,controls){
     function waitForEditor(){
       if(welcome!==scene)return;
       const elapsed=performance.now()-start;
-      if(!canIdle()||performance.now()>=deadline){cancelWelcome();return;}
+      if(!canIdle()){cancelWelcome();return;}
+      if(performance.now()>=deadline){cancelWelcome('timeout');return;}
       phase(elapsed<275?'curl':elapsed<720?'peek':'waiting');
       if(!ready()||elapsed<880){scene.timer=setTimeout(waitForEditor,60);return;}
       phase('wave');
@@ -95,7 +98,7 @@ function mountCompanion(character,markup,controls){
       for(const [selector,opacity] of [['#welcome',[1,0]],['#figure',[0,1]]]){
         scene.motion.push(character.querySelector(selector).animate({opacity},{duration:125,delay:1560,fill:'forwards'}));
       }
-      scene.timer=setTimeout(()=>{if(welcome===scene)cancelWelcome();},1700);
+      scene.timer=setTimeout(()=>{if(welcome===scene)cancelWelcome('completed');},1700);
     }
     waitForEditor();
   }
@@ -227,6 +230,7 @@ function mountCompanion(character,markup,controls){
     },
     card,greet,cancelWelcome,
     get greeting(){return character.dataset.welcome||null;},
+    get greetingResult(){return greetingResult;},
     amount(value){
       balance.textContent=value;
       balance.setAttribute('font-size',value.length>4?'51':'60');

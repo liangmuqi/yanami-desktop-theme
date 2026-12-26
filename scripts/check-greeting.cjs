@@ -38,6 +38,7 @@ async function check(browser,mode){
       const actor=document.getElementById('yanami-native-theme').shadowRoot.getElementById('character');
       new MutationObserver(()=>window.phases.push(actor.dataset.welcome||'idle')).observe(actor,{attributes:true,attributeFilter:['data-welcome']});
     },mode);
+    assert.equal((await status()).themeVersion,require('../package.json').version);
     if(mode==='skip')await page.keyboard.press('Escape');
     await settled();
     if(['narrow','file','reduced','skip'].includes(mode)){
@@ -73,6 +74,7 @@ async function check(browser,mode){
         assert.equal((await page.evaluate(()=>window.phases)).filter(p=>p==='wave').length,1);
       }
     }
+    assert.equal((await status()).greetingResult,({slow:'completed',fast:'interrupted',timeout:'timeout'})[mode]||null);
     assert.deepEqual(errors,[]);
     console.log('PASS greeting',mode,await page.evaluate(()=>window.phases));
   }catch(error){console.error(mode,errors,await status(),await page.evaluate(()=>window.phases));throw error;}

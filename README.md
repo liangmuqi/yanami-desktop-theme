@@ -4,7 +4,15 @@ Anna Yanami inspired startup animations and desktop themes for ChatGPT / Codex o
 
 白 / 墨开屏保留七张本地原画。聊天时，高清 Q 版杏菜在右侧陪你。点她看 Codex 共享额度，右键可以互动。
 
-> **实验性版本 · v0.2.0-alpha.3**。已配置的主题图标能唤起退出的主题后台，并接着处理这次点击。后台启动时会重新查找可用的运行库，遇到商店正在注册新包时会短暂等待。新版官方客户端缺少连接参数时最多自动重开一次，普通断线不重启。实测范围见 [已知问题](docs/KNOWN_ISSUES.md)。
+## v0.3.0 · 漫画开屏
+
+冷启动先画黑白轮廓，再分区铺上阴影。白主题逐步恢复原画颜色，墨主题让发丝与眼睛短暂泛蓝，最后回到黑白。大图淡出时，右下角先露出呆毛，杏菜探头看向输入框。输入框可编辑后挥手两次，回到上次停靠的位置。
+
+- 「外观 → 冷启动效果」可切换漫画线描和原版。手动重播只演示大图，后台唤回沿用原版。
+- 打字或按 Esc 可结束迎接。窄屏、文件预览和减弱动态不播放迎接。开屏不会等待桌宠。
+- 普通聚焦、重复点击前台图标和连接恢复不会补播。首次绘制失败时，主题在 12 秒内最多重试一次动画。
+
+> **Windows 实验性主题**。已配置的主题图标能唤起退出的主题后台，并接着处理这次点击。后台启动时会重新查找可用的运行库，遇到商店正在注册新包时会短暂等待。新版官方客户端缺少连接参数时最多自动重开一次，普通断线不重启。实测范围见 [已知问题](docs/KNOWN_ISSUES.md)。
 
 
 ## 聊天区人物
@@ -74,11 +82,14 @@ http://127.0.0.1:5177/
 
 ```text
 npm test
+npm run test:preview
+npm run test:drawing
+npm run test:greeting
 node scripts/preview.cjs
 node scripts/package.cjs
 ```
 
-安装、普通检查和演示无需额外 npm 包。浏览器回归测试 `npm run test:preview` 另需 Playwright 和 Chromium，可用 `YANAMI_BROWSER` 指定 Chromium 可执行文件。GSAP 3.12.2 的原始压缩文件随仓库保留其版权头和独立许可说明。
+安装、普通检查和演示无需额外 npm 包。仅重新生成描线路径时需要 sharp，执行 `node scripts/trace.cjs`。运行时只使用本地预制路径。浏览器回归测试 `npm run test:preview` 另需 Playwright 和 Chromium，可用 `YANAMI_BROWSER` 指定 Chromium 可执行文件。GSAP 3.12.2 的原始压缩文件随仓库保留其版权头和独立许可说明。
 
 | 目录 | 内容 |
 |---|---|

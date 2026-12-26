@@ -88,7 +88,7 @@ async function connect(target){
 }
 async function apply(target){
  const c=connections.get(target.id)||await connect(target);
- const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='opening-v30a3',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
+ const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision===${JSON.stringify(buildPayload.revision)},disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
  if(!snapshot?.ready)return {state:'waiting-for-main-window'};
  if(snapshot.disabled)return {state:'disabled-by-user'};
  if(!snapshot.installed){
@@ -146,7 +146,7 @@ async function main(){
    const targets=list.filter(t=>{try{const u=new URL(t.url);return t.type==='page'&&u.protocol==='app:'&&u.hostname==='-'&&u.pathname==='/index.html'&&!/avatar|quick.chat|detached|mini|popover|notification|spotlight/i.test(u.searchParams.get('initialRoute')||'');}catch{return false;}});
    if(pendingWake&&(pendingWake.pid!==activePid||Date.now()>pendingWake.until))pendingWake=null;
    const status=[];for(const target of targets)status.push(await apply(target));failures=0;report({state:status.some(s=>s.state==='active')?'active':'waiting-for-main-window',applicationPid:activePid,reports:status});
-   const settling=pendingWake||!status.length||status.some(s=>s.state==='waiting-for-main-window'||s.skin?.playing);
+   const settling=pendingWake||!status.length||status.some(s=>s.state==='waiting-for-main-window'||s.skin?.playing||s.skin?.greeting);
    await idle(settling?200:4000);
   }catch(error){
    for(const c of connections.values())c.ws.close();connections.clear();activePid=null;failures++;

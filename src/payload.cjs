@@ -22,6 +22,7 @@ const timelines=Object.entries(openings).map(([theme,value])=>JSON.stringify(the
 function build(startupId,initialArt='profile'){
  const selected=assets[initialArt]?initialArt:'profile';
  const initial=Object.fromEntries(Object.entries(assets).map(([id,asset])=>[id,id===selected?asset:{name:asset.name,theme:asset.theme,src:null}]));
- return `(()=>{const gsap=(function(){var exports={},module={exports};\n${motion}\nreturn exports.gsap;})();return (${skin})(${JSON.stringify(initial)},${JSON.stringify(openings)},gsap,{${timelines}},${JSON.stringify(startupId)},${mount},${JSON.stringify(companion)},${draw});})()`;
+ return `(()=>{const gsap=(function(){var exports={},module={exports};\n${motion}\nreturn exports.gsap;})();return (${skin})(${JSON.stringify(initial)},${JSON.stringify(openings)},gsap,{${timelines}},${JSON.stringify(startupId)},${mount},${JSON.stringify(companion)},${draw},${JSON.stringify(build.revision)});})()`;
 }
+build.revision=require('../package.json').version;
 build.assets=assets;module.exports=build;
