@@ -70,7 +70,7 @@ async function connect(target){
   const {name,payload}=data.params;
   if(name==='__yanamiRequestAsset'){
    const asset=buildPayload.assets[payload];
-   if(asset)evaluate('window.__yanamiNative?.receiveAsset('+JSON.stringify(payload)+','+JSON.stringify(asset.src)+')').catch(()=>{});
+   if(asset)evaluate('window.__yanamiNative?.receiveAsset('+JSON.stringify(payload)+','+JSON.stringify(asset.src)+','+JSON.stringify(asset.strokes)+')').catch(()=>{});
   }else if(name==='__yanamiReadQuota'){
    usage(config.executable,payload).then(reply=>{
     if(reply&&connections.get(target.id)?.ws===ws)
@@ -88,7 +88,7 @@ async function connect(target){
 }
 async function apply(target){
  const c=connections.get(target.id)||await connect(target);
- const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='opening-v30a1',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
+ const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='opening-v30a2',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
  if(!snapshot?.ready)return {state:'waiting-for-main-window'};
  if(snapshot.disabled)return {state:'disabled-by-user'};
  if(!snapshot.installed){

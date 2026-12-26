@@ -15,7 +15,7 @@ async function check(browser,theme){
   if(u.origin!=='http://127.0.0.1:5177')return route.abort();
   if(u.pathname==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
   if(u.pathname==='/payload.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:build('preview-session',theme==='white'?'cutout':'profile')});
-  if(u.pathname.startsWith('/asset/'))return route.fulfill({json:{src:build.assets[u.pathname.slice(7)].src}});
+  if(u.pathname.startsWith('/asset/'))return route.fulfill({json:build.assets[u.pathname.slice(7)]});
   return route.fulfill({status:404});
  });
  page.setDefaultTimeout(8500);
