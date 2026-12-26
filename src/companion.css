@@ -41,6 +41,18 @@
 @keyframes pet-hop {0%,70%,100%{transform:none}32%{transform:translateY(-13px)}85%{transform:translateY(-3px)}}
 @keyframes pet-ready {0%{transform:translateY(7px)}65%{transform:translateY(-4px)}}
 
+
+/* Greeting uses the same actor as the normal pose, including its drag anchor. */
+#welcome {display:none}
+#character[data-welcome] {z-index:5;pointer-events:none;will-change:transform}
+#character[data-welcome] #welcome {display:inline}
+#character[data-welcome] #figure,#character[data-welcome] #anna > ellipse {opacity:0}
+#welcome-curl {transform-origin:150px 59px}
+#welcome-lean {transform-origin:157px 303px}
+#welcome-ribbon {transform-origin:152px 347px}
+#welcome-arm {transform:rotate(-83deg)}
+#welcome-smile,#welcome-marks {opacity:0}
+
 /* Preserve a clear strip around the native composer. */
 #character[data-chibi=true] ~ #usage-bubble {padding:15px 17px;width:280px}
 #character[data-chibi=true] ~ #usage-bubble #usage-line {margin-bottom:4px}

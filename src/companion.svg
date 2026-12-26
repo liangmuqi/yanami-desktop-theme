@@ -8,6 +8,87 @@
     <image id="hd-pose" x="-96" y="0" width="1254" height="1254" href="../assets/companion-hd.png"/>
     <text id="balance" x="155" y="348" dy=".35em" fill="#203b61" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="60" font-weight="700" visibility="hidden">···</text>
   </g>
+  <!-- The original face, snack and clothes remain registered to the idle
+       sprite. Only the moving parts are drawn in this 320 x 624 coordinate system. -->
+  <defs>
+    <linearGradient id="hand-light" x1="0" y1="0" x2=".94" y2=".42">
+      <stop stop-color="#eaad97"/><stop offset=".23" stop-color="#ffdbc0"/>
+      <stop offset=".56" stop-color="#fff0d9"/><stop offset="1" stop-color="#ffd3bc"/>
+    </linearGradient>
+    <linearGradient id="eye-sea" x2="0" y2="1">
+      <stop stop-color="#071832"/><stop offset=".48" stop-color="#143761"/>
+      <stop offset=".87" stop-color="#2588bc"/><stop offset="1" stop-color="#5ddaf0"/>
+    </linearGradient>
+    <linearGradient id="curl-depth" x2=".82" y2=".8">
+      <stop stop-color="#8bd3f6"/><stop offset=".36" stop-color="#396ca0"/>
+      <stop offset=".72" stop-color="#173862"/><stop offset="1" stop-color="#10203c"/>
+    </linearGradient>
+    <linearGradient id="shirt-light" x2="1" y2=".3">
+      <stop stop-color="#d6ddea"/><stop offset=".38" stop-color="#fffcfa"/><stop offset="1" stop-color="#b4bfd0"/>
+    </linearGradient>
+    <clipPath id="welcome-base">
+      <path d="M6 56H119Q150 45 190 56H318V330H202Q168 326 157 337L157 379H318V620H6Z"/>
+      <path d="M187 310H254V349H197L187 341Z"/>
+    </clipPath>
+    <clipPath id="welcome-eyes">
+      <path d="M98 197Q104 179 125 187Q134 190 131 207Q126 222 107 215Q98 210 98 197Z M171 191Q184 177 202 187Q215 194 202 211Q196 221 179 215Q170 210 171 191Z"/>
+    </clipPath>
+    <g id="sea-iris">
+      <ellipse rx="11.8" ry="15.5" fill="url(#eye-sea)" stroke="#091627" stroke-width="1.7"/>
+      <ellipse rx="4.4" ry="7" fill="#07152c"/>
+      <ellipse cx="-4.8" cy="-7.7" rx="3.9" ry="5.2" fill="#fff"/>
+      <ellipse cx="5" cy="7.8" rx="2" ry="2.5" fill="#c6ffff"/>
+      <path d="M-8 9Q0 16 7 11" fill="none" stroke="#77dcff" stroke-width="1.6" opacity=".65"/>
+    </g>
+  </defs>
+  <g id="welcome">
+    <g id="welcome-lean">
+      <use href="#hd-pose" clip-path="url(#welcome-base)"/>
+      <g id="welcome-curl">
+        <path d="M151 67C130 62 123 48 131 34C145 8 191 14 201 36Q208 50 193 55Q202 43 191 36C174 24 150 30 146 46Q142 56 151 67Z" fill="url(#curl-depth)" stroke="#0a1a32" stroke-width="2.6"/>
+        <path d="M133 38Q141 19 168 21Q147 24 140 38Z" fill="#9ddbf3"/>
+        <path d="M162 25Q184 19 198 39" fill="none" stroke="#487bae" stroke-width="2.2"/>
+      </g>
+      <g clip-path="url(#welcome-eyes)">
+        <path d="M91 178H217V221H91Z" fill="#fdfbfa"/>
+        <g id="welcome-gaze"><use href="#sea-iris" x="119" y="201"/><use href="#sea-iris" x="187" y="200"/></g>
+      </g>
+      <g id="welcome-smile">
+        <path d="M140 238Q153 233 166 238Q165 254 153 254Q141 253 140 238Z" fill="#963f40" stroke="#622e31" stroke-width="1.8"/>
+        <path d="M143 246Q153 239 163 245Q161 253 153 253Q146 253 143 246" fill="#fa9e92"/>
+        <path d="M143 238Q150 236 158 237L148 239Z" fill="#fff1dc"/>
+      </g>
+      <!-- Shirt and cuff continue behind the moving elbow. -->
+      <path d="M156 331Q180 341 191 326Q200 335 208 343L204 359L209 378Q182 385 156 380Z" fill="url(#shirt-light)"/>
+      <path d="M197 336Q209 353 204 365L208 379L201 381M157 333L159 382" fill="none" stroke="#223044" stroke-width="1.8"/>
+      <path d="M159 357Q172 367 198 375L165 369L173 380L157 380Z" fill="#c5cedf" opacity=".78"/>
+      <path d="M191 325Q191 334 197 349L202 350Q196 340 196 327Z" fill="#acbbd1" opacity=".82"/>
+      <path d="M156 332Q177 341 185 328Q180 347 156 336Z" fill="#8696af" opacity=".45"/>
+      <g id="welcome-ribbon" stroke="#745123" stroke-width="1.9">
+        <path d="M156 345Q171 334 183 340Q190 351 181 362Q169 362 156 353Z" fill="#ffd456"/>
+        <path d="M159 348L177 349L162 352" fill="#d2a22c"/>
+        <path d="M147 344Q152 340 158 344L159 354Q153 357 147 353Z" fill="#ffde6b"/>
+      </g>
+      <path d="M202 346Q217 341 230 342L231 360C231 371 222 377 213 372Q204 369 202 346Z" fill="url(#hand-light)" stroke="#673936" stroke-width="2.3"/>
+      <path d="M201 346L231 341L231 349L203 355Z" fill="#b47a72" opacity=".4"/>
+      <g transform="translate(217 360)">
+        <g id="welcome-arm">
+          <path d="M-13 1Q-16-14-10-48L10-49Q13-30 14-4C15 19-10 18-13 1Z" fill="url(#hand-light)" stroke="#5d3031" stroke-width="2.5"/>
+          <path d="M-9 5Q-1 13 10 3Q6 17-7 10Z" fill="#e6a690"/>
+          <g transform="translate(0 -46)">
+            <g id="welcome-palm" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M-10 2Q-11-7-18-14L-24-23C-28-30-21-34-16-28L-11-22L-15-40C-17-48-10-50-7-43L-3-29L-3-47C-3-55 5-55 5-47L6-29L10-43C13-50 20-46 18-39L14-25L21-34C26-39 31-34 27-28L20-16Q17-7 10-2L10 3" fill="url(#hand-light)" stroke="#603234" stroke-width="2.3"/>
+              <path d="M-13-21Q-5-20-4-12M-5-23Q3-20 10-23" stroke="#e8a18c" stroke-width="1.8" fill="none"/>
+              <path d="M-10 0Q-4 4 8 1L9 6Q2 8-9 5Z" fill="#ffe2c9"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g id="welcome-marks" stroke="#68a8e8" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M278 256Q294 262 297 276M289 244Q307 253 311 266"/>
+      </g>
+    </g>
+  </g>
   <g id="pet-heart" transform="translate(268 87)">
     <path d="M0 19C-49-10-12-34 0-15C12-34 49-10 0 19Z" fill="#ff7994" stroke="white" stroke-width="5"/>
     <path d="M-15-8Q-15-13-10-13" fill="none" stroke="#ffe5ee" stroke-width="4" stroke-linecap="round"/>
