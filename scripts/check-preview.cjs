@@ -30,12 +30,18 @@ async function check(browser,theme){
   if(out)await page.screenshot({path:path.join(out,theme+'-opening-v2.png')});
   await ended();
   assert.equal((await status()).handoffTimedOut,false);
-  await page.evaluate(()=>{window.__yanamiNative.startSession('preview-session');window.dispatchEvent(new Event('focus'))});
-  await page.waitForTimeout(200);
+  await page.evaluate(()=>{
+    window.dispatchEvent(new Event('blur'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.__yanamiNative.startSession('preview-session');
+    window.dispatchEvent(new Event('focus'));
+  });
+  await page.waitForTimeout(250);
   assert.equal((await status()).playCount,1);
-  await page.evaluate(()=>{window.__yanamiNative.requestWake();window.__yanamiNative.requestWake()});
+  assert.equal((await status()).greeting,null);
+  await page.locator('#replay').click();
   await page.waitForFunction(()=>window.__yanamiNative.status().paintedCount===2);
-  assert.equal((await status()).openingReason,'wake');
+  assert.equal((await status()).openingReason,'manual');
   await page.keyboard.press('Escape');await ended();
   await page.locator('textarea').fill('输入测试');
   assert.equal(await page.locator('textarea').inputValue(),'输入测试');
@@ -138,7 +144,7 @@ async function check(browser,theme){
   assert.equal(await page.locator('#yanami-native-theme').count(),0);
   assert.equal(await page.locator('[data-yanami-space]').count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+theme+': cold, focus, wake, skip, input, snack, quota, drag, bounds, actions, menu, keyboard, file preview, resize, original art, reduced motion, cleanup');
+  console.log('PASS '+theme+': cold, quiet focus, manual replay, skip, input, snack, quota, drag, bounds, actions, menu, keyboard, file preview, resize, original art, reduced motion, cleanup');
  }catch(e){console.error(theme,errors,await status().catch(()=>null));throw e;}
  finally{await page.close()}
 }

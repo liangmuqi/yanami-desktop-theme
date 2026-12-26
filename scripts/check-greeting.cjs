@@ -68,9 +68,14 @@ async function check(browser,mode){
         assert.equal((await status()).pose,'rest');
         const box=await page.locator('#character').boundingBox(),input=await page.locator('textarea').boundingBox();
         assert(box.x>input.x+input.width&&box.y+box.height<=800);
-        await page.evaluate(()=>window.__yanamiNative.requestWake('after-greeting'));
-        await page.waitForFunction(()=>window.__yanamiNative.status().paintedCount===2);
-        await settled();assert.equal((await status()).greeting,null);
+        await page.evaluate(()=>{
+          window.dispatchEvent(new Event('blur'));
+          window.dispatchEvent(new Event('focus'));
+          window.__yanamiNative.startSession('preview-session');
+        });
+        await page.waitForTimeout(300);
+        assert.equal((await status()).playCount,1);
+        assert.equal((await status()).greeting,null);
         assert.equal((await page.evaluate(()=>window.phases)).filter(p=>p==='wave').length,1);
       }
     }

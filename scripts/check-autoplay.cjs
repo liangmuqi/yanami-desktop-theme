@@ -58,13 +58,22 @@ async function run(browser){
     await start('fourth','permanent');await wait('failed');await focus();
     assert.equal((await state()).openingAttempts,2);
     await start('fifth','slow');await wait('preparing');await esc();await wait('skipped');
-    await api(()=>window.fault=null);
-    const wake=()=>api(()=>window.__yanamiNative.requestWake('wake-1'));
-    assert.equal(await wake(),false);
-    await wait('painted');assert.equal(await wake(),true);
-    await esc();assert.equal(await wake(),true);
+    await start('sixth',null);await wait('painted');
+    await api(()=>window.dispatchEvent(new Event('blur')));await focus();
+    await page.waitForTimeout(240);
+    assert.equal((await state()).playing,false);
     assert.equal((await state()).paintedCount,3);
-    console.log('PASS: retry, skip and acknowledgement. Starting 20 consecutive sessions.');
+    await start('minimized','slow');await wait('preparing');
+    await api(()=>{
+      Object.defineProperty(document,'hidden',{value:true,configurable:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await focus();await page.waitForTimeout(480);
+    assert.equal((await state()).openingState,'skipped');
+    assert.equal((await state()).paintedCount,3);
+    console.log('PASS: retry, skip, blur and minimize. Starting 20 consecutive sessions.');
     for(let i=0;i<20;i++){
       await start('cycle-'+i,null);await wait('painted');
       await esc();await focus();await start('cycle-'+i,null);
@@ -74,8 +83,23 @@ async function run(browser){
     assert.equal(rows.length,20);
     assert.equal(rows.filter(r=>r.state==='painted').length,20);
     assert(!JSON.stringify(rows).includes('输入时'));
+    // Recreate a resumed renderer without a prior startup stamp.
+    await api(()=>{window.__yanamiNative.remove();localStorage.removeItem('yanami-native-last-startup');});
+    await page.evaluate(build(null,'profile'));
+    await focus();await page.waitForTimeout(350);
+    assert.equal((await state()).playCount,0);
+    assert.equal((await state()).greeting,null);
+    // A window already mounted while unfocused must not spend its first
+    // foreground frame on the intro when the user explicitly restores it.
+    await api(()=>{window.focused=false;window.__yanamiNative.startSession('native:tray');});
+    await api(()=>window.__yanamiNative.startSession(null));
+    await focus();await page.waitForTimeout(320);
+    assert.equal((await state()).playCount,0);
+    await start('next-process',null);await wait('painted');
+    assert.equal((await state()).paintedCount,1);
+    assert.equal((await state()).openingReason,'cold');
     assert.deepEqual(errors,[]);
-    console.log('PASS: deferred focus, one retry, delayed decode, user input, skip, bounded failure, wake acknowledgement, 20 renderer sessions without duplicate playback.');
+    console.log('PASS: deferred focus, one retry, delayed decode, user input, skip, bounded failure, quiet restore, next cold start, 20 sessions without duplicate playback.');
   }catch(error){console.error(errors,await state());throw error;}
   finally{await page.close();}
 }

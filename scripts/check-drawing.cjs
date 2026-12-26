@@ -48,21 +48,21 @@ async function sample(browser,id){
       if(shots)await page.screenshot({path:path.join(shots,id+'-'+ms+'.png')});
     }
     await page.keyboard.press('Escape');
-    await page.evaluate(()=>{window.__yanamiNative.requestWake('test-wake');});
-    await page.waitForFunction(()=>window.__yanamiNative.status().paintedCount===2);
-    assert.equal((await status()).openingStyle,'classic');
-    assert.equal(await page.locator('.ink-drawing').count(),0);
-    await page.keyboard.press('Escape');
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.waitForTimeout(220);
+    assert.equal((await status()).playCount,1);
+    assert.equal((await status()).playing,false);
     if(id==='profile'){
       await page.locator('#appearance').click();
       await page.locator('#opening').selectOption('classic');
       await page.locator('#preview').click();
-      await page.waitForFunction(()=>window.__yanamiNative.status().paintedCount===3);
+      await page.waitForFunction(()=>window.__yanamiNative.status().paintedCount===2);
       assert.equal((await status()).openingStyle,'classic');
+      assert.equal(await page.locator('.ink-drawing').count(),0);
       await page.keyboard.press('Escape');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS',id,size.count+' groups, aligned drawing, source reveal, classic wake.');
+    console.log('PASS',id,size.count+' groups, aligned drawing, source reveal, quiet return.');
   }finally{await page.close();}
 }
 (async()=>{

@@ -54,10 +54,10 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
   });
   const homeCopy=document.createElement('div');homeCopy.id='home-copy';homeCopy.style.cssText='position:fixed;display:none;pointer-events:none;';homeCopy.innerHTML='<div style="font-size:11px;color:#8591a2;margin-bottom:22px">留一点安静，给此刻的想法。</div><div id="home-headline" style="font-size:30px;line-height:1.45;font-weight:500;letter-spacing:.2px">翻开一页，继续你的故事。</div><div style="font-size:12px;color:#8a95a3;margin-top:15px">把思绪落成文字，把想法慢慢写清。</div>';shadow.append(homeCopy);
   q('tools').innerHTML='<button id="appearance">外观</button><button id="replay">▷ 启动动画</button>';
-  const dialog=document.createElement('dialog');dialog.id='appearance-dialog';dialog.innerHTML=`<div class="heading"><div><span class="eyebrow">APPEARANCE</span><h2>八奈见，就在这里。</h2></div><button id="close-panel" aria-label="关闭外观设置">×</button></div><p class="description">选择开屏插画和聊天时陪在右侧的杏菜。</p><div class="themes"><button data-theme="white"><b>白<span>WHITE</span></b><small>杏菜蓝 · 彩色人物 · 晴天般轻快</small></button><button data-theme="ink"><b>墨<span>INK</span></b><small>石墨灰 · 黑白侧颜 · 安静的一页</small></button></div><div class="characters"></div><div class="row"><div>聊天区人物<small>点人物看额度，右键互动，上下拖动可记住位置</small></div><select id="companion"><option value="chibi">高清 Q 版杏菜</option><option value="art">原插画</option></select></div><div class="row"><div>开屏标识<small>共用开屏与布局，适配应用标识</small></div><select id="product"><option value="auto">跟随应用</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select></div><div class="row"><div>冷启动效果<small>从后台唤回时沿用原版开屏</small></div><select id="opening"><option value="manga">漫画线描</option><option value="classic">原版</option></select></div><div class="row"><div>主题开屏<small>启动或通过主题图标从后台唤回时播放一次</small></div><button id="preview">预览开屏</button></div><div class="row"><div>显示八奈见<small>空间不足或预览文件时自动收起</small></div><input type="checkbox" id="show"></div><div class="row"><div>人物不透明度<small>正文保持纯白</small></div><input type="range" id="strength" min="70" max="100"></div><div class="row"><div>人物动态<small>Q 版会眨眼和吃点心，原插画保留呼吸效果</small></div><input type="checkbox" id="breath"></div><p class="note">输入框与聊天功能由原客户端提供，外观装饰由本地加载器提供。窗口空间不足时收起人物。</p>`;shadow.append(dialog);
+  const dialog=document.createElement('dialog');dialog.id='appearance-dialog';dialog.innerHTML=`<div class="heading"><div><span class="eyebrow">APPEARANCE</span><h2>八奈见，就在这里。</h2></div><button id="close-panel" aria-label="关闭外观设置">×</button></div><p class="description">选择开屏插画和聊天时陪在右侧的杏菜。</p><div class="themes"><button data-theme="white"><b>白<span>WHITE</span></b><small>杏菜蓝 · 彩色人物 · 晴天般轻快</small></button><button data-theme="ink"><b>墨<span>INK</span></b><small>石墨灰 · 黑白侧颜 · 安静的一页</small></button></div><div class="characters"></div><div class="row"><div>聊天区人物<small>点人物看额度，右键互动，上下拖动可记住位置</small></div><select id="companion"><option value="chibi">高清 Q 版杏菜</option><option value="art">原插画</option></select></div><div class="row"><div>开屏标识<small>共用开屏与布局，适配应用标识</small></div><select id="product"><option value="auto">跟随应用</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select></div><div class="row"><div>冷启动效果<small>从后台唤回时直接返回聊天</small></div><select id="opening"><option value="manga">漫画线描</option><option value="classic">原版</option></select></div><div class="row"><div>主题开屏<small>仅冷启动时自动播放，可随时手动重播</small></div><button id="preview">预览开屏</button></div><div class="row"><div>显示八奈见<small>空间不足或预览文件时自动收起</small></div><input type="checkbox" id="show"></div><div class="row"><div>人物不透明度<small>正文保持纯白</small></div><input type="range" id="strength" min="70" max="100"></div><div class="row"><div>人物动态<small>Q 版会眨眼和吃点心，原插画保留呼吸效果</small></div><input type="checkbox" id="breath"></div><p class="note">输入框与聊天功能由原客户端提供，外观装饰由本地加载器提供。窗口空间不足时收起人物。</p>`;shadow.append(dialog);
   q('intro').replaceChildren();const scene=document.createElement('div');scene.id='intro-scene';const skip=document.createElement('button');skip.id='skip';skip.textContent='跳过 ↗';q('intro').append(scene,skip);const openingRoot=scene.attachShadow({mode:'open'});
   let removed=false,frame=0,home=false,visible=false,ready=false,animationToken=0,activeAnimations=[],introTimer,playing=false,playCount=0,desiredStartup=startupId,timeline=null,raf=0,openingImage=null,openingPreparing=false,geometryRevision=0,artGeneration=0;
-  let lastOpening=null,greetingWait=null,openingStyle='classic',pendingOpening=null,retryTimer=null,lastWake=null,joinedWake=null,openingReason=null,paintedCount=0;
+  let lastOpening=null,greetingWait=null,openingStyle='classic',pendingOpening=null,retryTimer=null,openingReason=null,paintedCount=0;
   const assetRequests=new Map();
   function ensureAsset(id){if(assets[id]?.src)return Promise.resolve(assets[id].src);if(assetRequests.has(id))return assetRequests.get(id).promise;if(typeof window.__yanamiRequestAsset!=='function')return Promise.reject(Error('asset unavailable'));let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});const timer=setTimeout(()=>{assetRequests.delete(id);reject(Error('asset timeout'));},15000);assetRequests.set(id,{promise,resolve,reject,timer});window.__yanamiRequestAsset(id);return promise;}
   function receiveAsset(id,src,strokes){if(!assets[id]||typeof src!=='string'||!src.startsWith('data:image/'))return;assets[id].src=src;assets[id].strokes=strokes;const request=assetRequests.get(id);if(request){clearTimeout(request.timer);assetRequests.delete(id);request.resolve(src);}const thumb=shadow.querySelector('[data-art-choice="'+id+'"] img');if(thumb)thumb.src=src;}
@@ -318,7 +318,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     // Native compositor animations keep portraits and lettering moving even
     // while the application's JS thread is occupied loading conversations.
     timeline.pause(hold);
-    if(reason!=='wake'&&prefs.opening==='manga'){
+    if(prefs.opening==='manga'){
       const count=activeAnimations.length;
       try{
         if(drawOpening(openingImage,assets[prefs.art].strokes,prefs.theme,animate))openingStyle='manga';
@@ -396,7 +396,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     await Promise.all([parentMotion.finished,childMotion.finished]).catch(()=>{});if(token===animationToken)clearIntro();
   }
   const canShowOpening=()=>document.visibilityState==='visible'&&(!desiredStartup?.startsWith('native:')||document.hasFocus());
-  // One ticket per process or explicit wake. Keep only the last 20 requests
+  // One automatic opening per process. Keep only the last 20 requests
   // (one row per ticket), outside the app's conversations and account data.
   const openingLog='yanami-opening-history-v1',startupStamp='yanami-native-last-startup';
   function historyRows(){
@@ -409,9 +409,9 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     const rows=historyRows().filter(r=>r.id!==t.id);
     localStorage.setItem(openingLog,JSON.stringify([...rows.slice(-19),t]));
   }
-  function ticket(id,reason){
+  function ticket(id){
     const saved=historyRows().find(r=>r.id===id);
-    return saved||{id,reason,state:'queued',attempt:0,at:0};
+    return saved||{id,reason:'cold',state:'queued',attempt:0,at:0};
   }
   const terminal=t=>['painted','skipped','expired','failed'].includes(t.state);
   function finishOpening(state,cause){
@@ -419,11 +419,7 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     if(!t)return;
     pendingOpening=null;clearTimeout(retryTimer);retryTimer=null;
     record(t,state,cause);lastOpening=t;
-    if(t.reason==='cold'){
-      localStorage.setItem(startupStamp,t.id);
-      if(joinedWake){lastWake=joinedWake;joinedWake=null;}
-    }
-    else lastWake=t.id;
+    localStorage.setItem(startupStamp,t.id);
   }
   function lostOpening(cause){
     const t=pendingOpening;
@@ -440,29 +436,11 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     finishOpening('skipped','user');
     clearIntro();
   }
-  function requestWake(id){
-    if(removed||!canShowOpening())return false;
-    if(!id&&playing)return false;
-    id=id||'manual-wake:'+Date.now();
-    if(lastWake===id)return true;
-    if(pendingOpening?.id===id)return false;
-    const wake=ticket(id,'wake');
-    if(terminal(wake))return true;
-    if(pendingOpening||playing){
-      // A wake arriving during a cold launch shares that opening.
-      if(pendingOpening?.reason==='cold')joinedWake=id;
-      if(playing&&!pendingOpening){lastWake=id;return true;}
-      return false;
-    }
-    pendingOpening=wake;
-    maybeAutoplay();
-    return false;
-  }
   function maybeAutoplay(){
     if(window.__yanamiLaunchHold||removed||playing||retryTimer||!desiredStartup||!canShowOpening())return;
     if(!pendingOpening){
       if(localStorage.getItem(startupStamp)===desiredStartup)return;
-      pendingOpening=ticket(desiredStartup,'cold');
+      pendingOpening=ticket(desiredStartup);
     }
     const t=pendingOpening;
     if(terminal(t)){lastOpening=t;pendingOpening=null;return;}
@@ -475,15 +453,17 @@ function installYanamiNative(assets,openings,gsap,timelines,startupId,mountCompa
     play({automatic:true,reason:t.reason}).catch(()=>{if(pendingOpening===t)lostOpening('render-error');});
   }
   function startSession(id){
-    if(id&&id!==desiredStartup){
+    if(id!==desiredStartup){
       skipOpening();desiredStartup=id;productWaitStarted=performance.now();
     }
     maybeAutoplay();
   }
-  function remove(){greetingWait=null;removed=true;clearTimeout(retryTimer);document.removeEventListener('beforeinput',onInput,true);clearTimeout(mutationTimer);clearTimeout(panelResizeTimer);clearTimeout(homeTimer);for(const request of assetRequests.values()){clearTimeout(request.timer);request.reject(Error('removed'));}assetRequests.clear();clearTimeout(productTimer);closeUsage();companion.dispose();document.removeEventListener('pointerdown',outsideUsage,true);clearIntro();observer.disconnect();resize.disconnect();restoreMarks();for(const[el,[value,priority]]of originalReserve)value?el.style.setProperty('--yanami-reserve',value,priority):el.style.removeProperty('--yanami-reserve');for(const[el,vars]of originalVariables)for(const[name,[value,priority]]of vars)value?el.style.setProperty(name,value,priority):el.style.removeProperty(name);cancelAnimationFrame(frame);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',schedule);window.removeEventListener('resize',resized);host.remove();style.remove();delete window.__yanamiNative;}
+  function remove(){greetingWait=null;removed=true;clearTimeout(retryTimer);document.removeEventListener('beforeinput',onInput,true);clearTimeout(mutationTimer);clearTimeout(panelResizeTimer);clearTimeout(homeTimer);for(const request of assetRequests.values()){clearTimeout(request.timer);request.reject(Error('removed'));}assetRequests.clear();clearTimeout(productTimer);closeUsage();companion.dispose();document.removeEventListener('pointerdown',outsideUsage,true);clearIntro();observer.disconnect();resize.disconnect();restoreMarks();for(const[el,[value,priority]]of originalReserve)value?el.style.setProperty('--yanami-reserve',value,priority):el.style.removeProperty('--yanami-reserve');for(const[el,vars]of originalVariables)for(const[name,[value,priority]]of vars)value?el.style.setProperty(name,value,priority):el.style.removeProperty(name);cancelAnimationFrame(frame);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',schedule);window.removeEventListener('blur',blur);window.removeEventListener('resize',resized);host.remove();style.remove();delete window.__yanamiNative;}
   const key=e=>{if(e.key==='Escape'){if(!usageBubble.hidden)closeUsage(true);else skipOpening();}};
   const onInput=e=>{if(e.target.closest?.(composerSelector))skipOpening();};
-  const visibility=()=>{if(document.hidden)greetingWait=null;schedule();};
+  const visibility=()=>{if(document.hidden)skipOpening();schedule();};
+  // Preserve the first-frame focus retry. Once visible, never resume a half-played intro.
+  const blur=()=>{if(!pendingOpening)skipOpening();};
   document.addEventListener('beforeinput',onInput,true);
 function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?.theme===theme?prefs[theme+'Art']:theme==='white'?'cutout':'profile';ready=false;selectArt();}
   for(const[id,asset]of Object.entries(assets)){const b=document.createElement('button');b.dataset.artChoice=id;const thumb=document.createElement('img');thumb.loading='lazy';if(asset.src)thumb.src=asset.src;thumb.alt='';const label=document.createElement('span');label.textContent=asset.name;b.append(thumb,label);b.onclick=()=>{prefs.art=id;prefs[prefs.theme+'Art']=id;ready=false;selectArt();};shadow.querySelector('.characters').append(b);}
@@ -494,7 +474,7 @@ function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?
   q('opening').onchange=e=>{prefs.opening=e.target.value;persist();};
   q('companion').onchange=e=>{closeUsage();prefs.chibi=e.target.value==='chibi';syncControls();persist();schedule();};
   q('show').onchange=e=>{prefs.show=e.target.checked;persist();schedule();};q('strength').oninput=e=>{prefs.strength=+e.target.value;persist();schedule();};q('breath').onchange=e=>{prefs.breath=e.target.checked;syncControls();persist();schedule();};q('product').onchange=e=>{prefs.product=e.target.value;persist();};
-  document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',schedule);
+  document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',schedule);window.addEventListener('blur',blur);
   const resized=()=>{greetingWait=null;companion.cancelWelcome();if(playing){fitOpening();layout(true);refreshHandoff?.();}else schedule();};
   document.addEventListener('keydown',key);window.addEventListener('resize',resized);
   // Observe structural route/composer changes, never user text or input values.
@@ -510,7 +490,7 @@ function setTheme(theme){prefs.theme=theme;prefs.art=assets[prefs[theme+'Art']]?
       clearTimeout(panelResizeTimer);panelResizeTimer=setTimeout(()=>{panelResizeTimer=0;schedule();},100);
     }else schedule();
   });resize.observe(document.documentElement);
-  window.__yanamiNative={version:2,build:'approved-v3',revision,status,remove,play,prepareOpening,startSession,requestWake,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
+  window.__yanamiNative={version:2,build:'approved-v3',revision,status,remove,play,prepareOpening,startSession,setTheme,receiveUsage,receiveAsset};selectArt();schedule();maybeAutoplay();
 
   return status();
 }
