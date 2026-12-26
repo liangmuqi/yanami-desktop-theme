@@ -1,6 +1,6 @@
 {
   "name": "yanami-desktop-theme",
-  "version": "0.2.0-alpha.3",
+  "version": "0.3.0-alpha.1",
   "private": true,
   "description": "Experimental Anna Yanami startup animation and appearance adapter for ChatGPT/Codex on Windows",
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node scripts/check.cjs && node scripts/check-client-binding.cjs && node scripts/check-passive-worker.cjs && node scripts/check-connections.cjs && node scripts/check-launch-broker.cjs && node scripts/check-update-resume.cjs && node scripts/check-quota.cjs",
-    "test:preview": "node scripts/check-preview.cjs",
+    "test:preview": "node scripts/check-autoplay.cjs && node scripts/check-preview.cjs",
     "preview": "node scripts/preview.cjs",
     "release": "node scripts/package.cjs"
   }

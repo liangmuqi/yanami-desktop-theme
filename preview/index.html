@@ -6,6 +6,7 @@
 <script>
 const params=new URLSearchParams(location.search),theme=params.get('theme')==='white'?'white':'ink';
 localStorage.setItem('yanami-native-theme-v1',JSON.stringify({theme,art:theme==='white'?'cutout':'profile',whiteArt:'cutout',inkArt:'profile',show:true,strength:100,breath:true,product:'auto'}));
+localStorage.removeItem('yanami-opening-history-v1');
 if(params.has('nointro'))localStorage.setItem('yanami-native-last-startup','preview-session');else localStorage.removeItem('yanami-native-last-startup');
 window.__yanamiRequestAsset=id=>fetch('/asset/'+encodeURIComponent(id)).then(r=>r.json()).then(a=>window.__yanamiNative?.receiveAsset(id,a.src));
 window.__yanamiReadQuota=raw=>{const r=JSON.parse(raw);window.__yanamiNative?.receiveUsage(r.id,{demo:true,updatedAt:Date.now(),groups:[{name:'演示数据',windows:[{id:'primary',remaining:72,minutes:300,resetsAt:Math.floor(Date.now()/1000)+3600}]}]});};

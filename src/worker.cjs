@@ -38,7 +38,7 @@ async function handleLaunchRequest(){
   if(mode==='relaunch')await closeClient(item);
   await activateClient();
  }
- pendingWake=mode==='wake'?{pid:item.pid,until:Date.now()+12000}:null;
+ if(mode!=='foreground')pendingWake=mode==='wake'?{id:request.id,pid:item.pid,until:Date.now()+12000}:null;
  receipt('activated');
 }
 
@@ -88,7 +88,7 @@ async function connect(target){
 }
 async function apply(target){
  const c=connections.get(target.id)||await connect(target);
- const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='companion-hd-v17',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
+ const snapshot=await c.evaluate(`({ready:document.visibilityState==='visible'&&!!document.body&&!!document.head&&innerWidth>650&&innerHeight>400,focused:document.hasFocus(),installed:window.__yanamiNative?.revision==='opening-v30a1',disabled:localStorage.getItem('yanami-native-disabled')==='1',art:(()=>{try{return JSON.parse(localStorage.getItem('yanami-native-theme-v1')||'{}').art||'profile';}catch{return 'profile';}})()})`);
  if(!snapshot?.ready)return {state:'waiting-for-main-window'};
  if(snapshot.disabled)return {state:'disabled-by-user'};
  if(!snapshot.installed){
@@ -96,9 +96,9 @@ async function apply(target){
   await c.evaluate(buildPayload(processSession,snapshot.art));
   fs.writeFileSync(path.join(root,'injection-performance.json'),JSON.stringify({at:new Date().toISOString(),art:snapshot.art,assetBytes:Math.round(buildPayload.assets[snapshot.art]?.src.length*3/4)||null,injectionMs:Math.round(performance.now()-injectionStarted)},null,2));
  }
- // Await the foreground renderer. A hidden tab must not consume the wake.
+ // Retry delivery of the same ID until the focused renderer acknowledges a paint or explicit skip.
  if(pendingWake&&snapshot.focused&&pendingWake.pid===activePid){
-  if(await c.evaluate('window.__yanamiNative?.requestWake()'))pendingWake=null;
+  if(await c.evaluate('window.__yanamiNative?.requestWake('+JSON.stringify(pendingWake.id)+')'))pendingWake=null;
  }
  return c.evaluate(`(()=>{const s=window.__yanamiNative?.status();return {state:'active',skin:s,composerCount:document.querySelectorAll('.composer-surface-chrome,[class*="_ComposerLayoutRoot_"],[data-composer-surface-variant][data-composer-radius-variant]').length,globalInputBlocked:document.body.inert||document.documentElement.inert,hostPointerEvents:getComputedStyle(document.getElementById('yanami-native-theme')).pointerEvents};})()`);
 }
